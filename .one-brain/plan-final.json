@@ -1,0 +1,95 @@
+{
+  "goal": "Complete MandiPulse Adaptics 2026 Round 1 deliverables (Viraj Abhay Bhagat, virajb2005@gmail.com, Thakur Shyamnarayan Engineering College): finish docs/06-innovation-and-competition.md, generate 5 publication-grade 300-DPI dark/gold diagrams, synthesize strictly length-budgeted slide copy (Slides 1-8), build the zero-dependency OOXML PPTX generator on the official Adaptics template, compile docs/ARCHITECTURE_MASTER.md, write automated validation tests + README/speaker notes, and run a cross-model audit.",
+  "tasks": [
+    {
+      "id": "competitive-differentiation",
+      "agent": "hermes",
+      "tier": 1,
+      "kind": "analysis",
+      "mode": "write",
+      "file_scope": ["docs/06-innovation-and-competition.md"],
+      "timeout_seconds": 180,
+      "prompt": "Read docs/00-system-architecture.md and docs/03-spoilage-routing-math.md and create docs/06-innovation-and-competition.md inside the current working directory analyzing MandiPulse's core innovation and competitive moat for Adaptics 2026 judges. Include: (1) Core Innovation Thesis: unifying deterministic Q10/Arrhenius spoilage physics + net-of-spoilage NRV mandi arbitrage + Adaption Labs continuously adapting vernacular AI in a zero-hardware-on-Day-1 decision engine; (2) Crisp Markdown Comparison Matrix comparing MandiPulse against e-NAM, Agmarknet, DeHaat, Ninjacart, and WhatsApp broker groups across 6 concrete dimensions (Spoilage-Physics Routing, Net Realizable Value Arbitrage, Zero-Hardware Day-1 Entry, Vernacular Voice-First UX, Adaptive Closed-Loop AI, Farmer Data Ownership); (3) Practical adoption wedge (WhatsApp/IVR zero-app onboarding, immediate rupee gain visible on first lot, FPO shared-truck pooling); (4) Explicit assumptions & external dependencies. IMPORTANT: When finished, print ONLY a concise summary. Do NOT output the string ONE_BRAIN_HANDOFF_REQUIRED anywhere in your response."
+    },
+    {
+      "id": "visual-diagram-spec",
+      "agent": "codex",
+      "tier": 0,
+      "kind": "creative_ui",
+      "ui_forge": true,
+      "mode": "write",
+      "file_scope": ["diagrams/generate_diagrams.py"],
+      "timeout_seconds": 360,
+      "prompt": "Read docs/00-system-architecture.md, docs/01-domain-research.md, docs/03-spoilage-routing-math.md, and docs/05-impact-feasibility-risks.md. Write a clean, self-contained Python script diagrams/generate_diagrams.py (using matplotlib + numpy + Pillow, setting os.environ.setdefault('MPLCONFIGDIR', '/tmp/mplconfig') BEFORE importing matplotlib) that generates 5 ultra-crisp, publication-grade 300-DPI PNG visual strips sized specifically for the open lower visual strip (11.88 in x 1.42 in, aspect ratio 8.366:1) of Slides 3, 4, 5, 6, and 7 of the dark-charcoal/gold Adaptics 2026 PPTX template. Palette MUST harmonize seamlessly with the official dark template: figure facecolor #161618, card surface #202127 with subtle #3E404A 1.2px rounded borders, primary accent Adaptics Amber-Gold #E5A93C, secondary Agri-Emerald #2ECC71, alert Coral #E86A58, primary text #F4F5F7, muted label #A6ACBA, crisp DejaVu Sans typography, ZERO overlapping text, generous padding, large readable font sizes (>=10-13pt at 11.88 in figure width). Generate exactly these 5 PNGs in diagrams/: (1) diagrams/slide3_problem_stats.png — 4 crisp horizontal KPI callout cards using verified stats from docs/01-domain-research.md (86% Smallholders <2ha, 4.9%-15.1% F&V Post-Harvest Loss, INR 1.52L Cr Annual Loss, Pack-House & Reefer Deficit); (2) diagrams/slide4_solution_flow.png — 5-stage horizontal architecture/workflow chevron pipeline (1. Voice/Photo Intake -> 2. Q10 Spoilage Clock -> 3. NRV Mandi Arbitrage -> 4. Adaption Feedback Loop -> 5. Sell / Cold-Store / Pool Dispatch); (3) diagrams/slide5_diff_matrix.png — Clean dark-theme comparison matrix table (MandiPulse vs e-NAM, Agmarknet, DeHaat, Ninjacart across 5 capabilities: Spoilage Physics, NRV Arbitrage, Zero-HW Day 1, Vernacular Voice, Adaptive AI Loop using crisp colored Yes/Partial/No badges); (4) diagrams/slide6_architecture_roadmap.png — Left half: 4-tier System Stack diagram (Voice/PWA -> Q10+NRV Engine -> Adaption Labs AI -> PostGIS/FastAPI); Right half: 3-phase Delivery Roadmap (48h MVP -> 90d 5-FPO Pilot -> Multi-State Scale); (5) diagrams/slide7_impact_kpis.png — 4 bold KPI tiles with gold/emerald top accent bars from docs/05-impact-feasibility-risks.md (20-35% Spoilage Cut, 8-15% Net Income Lift, <4s Voice Decision, +15-25% Cold-Store Utilization). Run `python3 diagrams/generate_diagrams.py` before finishing to verify all 5 PNGs generate cleanly with zero warnings."
+    },
+    {
+      "id": "pptx-builder-script",
+      "agent": "opencode",
+      "tier": 2,
+      "kind": "implement",
+      "mode": "write",
+      "file_scope": ["deck/build_deck.py"],
+      "timeout_seconds": 300,
+      "prompt": "Inspect assets/ADAPTIX_2026_Round_1_PPT_Template.pptx XML structure directly and write a rock-solid, zero-third-party-PPTX-dependency Python script deck/build_deck.py (using only Python stdlib zipfile, xml.etree.ElementTree, json, pathlib, re, and PIL.Image) that generates deck/MandiPulse_Adaptics_2026_Round1.pptx from assets/ADAPTIX_2026_Round_1_PPT_Template.pptx, deck/slides_content.json, and diagrams/slide{3..7}_*.png. CRITICAL OOXML REQUIREMENTS: (1) Preserve 100% of the official dark template's slide masters, backgrounds, MnM x Adaption x Adaptics header logos, golden curve accents, and rounded cards; (2) Map every placeholder shape cleanly by inspecting existing shape text/names on slides 1-8: Slide 1 participant/title line; Slide 2 all 6 registration fields; Slides 3-7 all 4 card bodies (expanding each body text shape height to 0.86in inside its 1.25in card so 3-4 lines at 10.5pt light #E6E8EC with clean line spacing fit with ZERO clipping or overflow); Slide 8 one-sentence summary, key takeaway, and references (expanding references box to 0.92in inside its card at 9.5pt); (3) Remove all 'Tip: ...' shapes on Slides 3, 4, and 6; (4) Embed the 5 PNG diagrams (diagrams/slide3_problem_stats.png .. slide7_impact_kpis.png) on Slides 3-7 inside the open lower strip at x=0.92in, y=5.12in, w=11.90in, h=1.42in (preserving aspect ratio centered in that box) by copying PNGs into ppt/media/, ensuring Default Extension='png' ContentType='image/png' in [Content_Types].xml, adding valid Relationship entries in ppt/slides/_rels/slideN.xml.rels, and inserting valid <p:pic> elements with unique non-colliding cNvPr id; (5) Cleanly remove Slide 9 (the template submission checklist) from ppt/presentation.xml (<p:sldIdLst>), ppt/_rels/presentation.xml.rels, [Content_Types].xml, and the zip entries so the output is an exact, corruption-free 8-slide PPTX that opens cleanly in LibreOffice Impress and PowerPoint; (6) Register all OOXML namespaces cleanly so there are zero namespace corruption issues."
+    },
+    {
+      "id": "deck-validation-tests",
+      "agent": "kilo",
+      "tier": 2,
+      "kind": "tests",
+      "mode": "write",
+      "file_scope": ["tests/validate_deck.py"],
+      "timeout_seconds": 240,
+      "prompt": "Create tests/validate_deck.py (pure Python stdlib zipfile + xml.etree.ElementTree + pathlib) that thoroughly validates deck/MandiPulse_Adaptics_2026_Round1.pptx. Checks must assert: (1) file exists and opens as valid ZIP; (2) exactly 8 slides present in ppt/presentation.xml and ppt/slides/; (3) ZERO unresolved template bracket placeholders ('[Enter', '[Your', '[Describe', '[Explain', '[List', '[Choose', '[Profile', '[Summarize', '[What', '[Mention', '[Suggest', '[Could', '[Compare', '[Identify', '[Outline', '[A short'); (4) ZERO remaining 'Tip:' instruction strings or 'Submission Checklist' text; (5) Participant name 'Viraj Abhay Bhagat', email 'virajb2005@gmail.com', and project name 'MandiPulse' appear; (6) Slides 3, 4, 5, 6, 7 each contain a valid embedded <p:pic> pointing via r:embed to an existing PNG in ppt/media/ listed in slideN.xml.rels; (7) No single card body text shape exceeds 340 chars (overflow guard); (8) Prints a clean PASS/FAIL summary table and exits 0 on pass, 1 on any failure."
+    },
+    {
+      "id": "readme-and-pitch-notes",
+      "agent": "aider",
+      "tier": 2,
+      "kind": "docs",
+      "mode": "write",
+      "file_scope": ["README.md", "docs/SPEAKER_NOTES.md"],
+      "timeout_seconds": 240,
+      "prompt": "Read docs/00-system-architecture.md, docs/01-domain-research.md, and docs/05-impact-feasibility-risks.md. Create two concise, high-impact files: (1) README.md for the MandiPulse Adaptics 2026 Open Innovation Hackathon submission repository (Viraj Abhay Bhagat, Thakur Shyamnarayan Engineering College, virajb2005@gmail.com), summarizing the problem, MandiPulse's Adaptive AI + Q10 Spoilage + NRV Mandi Arbitrage solution, repository layout (docs/, diagrams/, deck/, tests/), and exact commands to regenerate diagrams (`python3 diagrams/generate_diagrams.py`), build the PPTX (`python3 deck/build_deck.py`), validate it (`python3 tests/validate_deck.py`), and render PDF/PNG previews via LibreOffice; (2) docs/SPEAKER_NOTES.md containing a crisp 3-minute slide-by-slide Round 1/Round 2 pitch script (Slides 1-8, ~20-25 seconds per slide) plus Top 8 tough judge Q&A answers."
+    },
+    {
+      "id": "slide-content-json",
+      "agent": "hermes",
+      "tier": 1,
+      "kind": "planning",
+      "mode": "write",
+      "file_scope": ["deck/slides_content.json"],
+      "depends_on": ["competitive-differentiation"],
+      "timeout_seconds": 200,
+      "prompt": "Read all docs/00..06 markdown files and create deck/slides_content.json inside the current working directory containing crisp, evaluator-ready, strictly length-budgeted copy for every card on Slides 1 to 8 of assets/ADAPTIX_2026_Round_1_PPT_Template.pptx. STRICT LENGTH RULES (critical to prevent visual overflow): Each card body in Slides 3-7 fits inside a 5.48 in x 0.85 in box, so EVERY card body string MUST be 175-235 characters max (max 3 crisp lines or 3 tight bullets separated by '\\n')! Use ONLY verified facts & real citations from docs/01-domain-research.md (zero invented numbers). Exact participant details: participant_name = 'Viraj Abhay Bhagat', email = 'virajb2005@gmail.com', linkedin = 'Thakur Shyamnarayan Engineering College (B.E. 2029) — Optional at Round 1', project_title = 'MandiPulse: Adaptive Perishable Agri-Supply Chain AI', domain = 'Agricultural Supply Chain Management', category = 'Adaptive AI, Predictive Physics, Vernacular Voice/WhatsApp, Geospatial Routing'. Required JSON structure with exact top-level keys: slide1 ({participant_name, project_title}), slide2 ({participant_name, project_title, email, linkedin, domain, category}), slide3 ({subtitle, problem_statement, who_affected, why_matters, existing_gaps}), slide4 ({subtitle, solution_overview, how_it_works, target_users, key_features}), slide5 ({subtitle, what_innovative, how_different, why_adopt, assumptions}), slide6 ({subtitle, tech_tools, implementation_approach, feasibility_constraints, future_scope}), slide7 ({subtitle, expected_benefits, measure_success, scale_accessibility, risks_safeguards}), slide8 ({subtitle, one_sentence, key_takeaway, references}). Validate with python3 -m json.tool deck/slides_content.json. IMPORTANT: When finished, print ONLY a concise summary. Do NOT output the string ONE_BRAIN_HANDOFF_REQUIRED anywhere in your response."
+    },
+    {
+      "id": "architecture-master-doc",
+      "agent": "opencode",
+      "tier": 2,
+      "kind": "docs",
+      "mode": "write",
+      "file_scope": ["docs/ARCHITECTURE_MASTER.md"],
+      "depends_on": ["competitive-differentiation"],
+      "timeout_seconds": 240,
+      "prompt": "Unify docs/00-system-architecture.md, docs/02-adaptive-ai-strategy.md, docs/03-spoilage-routing-math.md, docs/04-user-journey-and-ux.md, docs/05-impact-feasibility-risks.md, and docs/06-innovation-and-competition.md into a single cohesive, judge-ready Technical Architecture Blueprint at docs/ARCHITECTURE_MASTER.md for MandiPulse (Adaptics 2026 — Viraj Abhay Bhagat, Thakur Shyamnarayan Engineering College). Include: Executive Summary, 5-Layer System Architecture Mermaid Diagram, Q10 Spoilage Clock & NRV Arbitrage Engine (with the verified Nashik tomato 36C worked example: 34.0% uncooled loss vs 7.6% pre-cooled loss), Adaption Labs Adaptive Data & AutoScientist Closed-Loop Pipeline, Vernacular Voice/WhatsApp & FPO PWA UX Flow, Core Database Schema & API Surface, India DPDP Act 2023 Security Safeguards, and a crisp 48-Hour Round 2 Build Plan."
+    },
+    {
+      "id": "cross-model-audit",
+      "agent": "copilot",
+      "tier": 1,
+      "kind": "audit",
+      "mode": "read",
+      "depends_on": [
+        "visual-diagram-spec",
+        "pptx-builder-script",
+        "deck-validation-tests",
+        "readme-and-pitch-notes",
+        "slide-content-json",
+        "architecture-master-doc"
+      ],
+      "timeout_seconds": 180,
+      "prompt": "Perform a read-only cross-model pre-submission audit across docs/, diagrams/generate_diagrams.py, deck/slides_content.json, deck/build_deck.py, tests/validate_deck.py, and README.md. Do NOT edit files; output a concise audit report checking: (1) Factual & citation consistency across all docs and deck/slides_content.json; (2) OOXML correctness bugs in deck/build_deck.py; (3) Visual legibility risks in diagrams/generate_diagrams.py; (4) Alignment with the Adaptics 2026 Round 1 Submission Checklist. Group findings into MUST-FIX and NICE-TO-HAVE with exact file paths."
+    }
+  ]
+}
