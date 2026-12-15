@@ -1,0 +1,7 @@
+.one-brain/runs/
+.one-brain/quota-cooldown.json
+.one-brain/collective-memory.md
+.one-brain/assigned-plan.json
+__pycache__/
+*.pyc
+/tmp/

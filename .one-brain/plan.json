@@ -1,0 +1,182 @@
+{
+  "goal": "Plan and build the winning Adaptics 2026 Open Innovation Hackathon Round 1 submission for Viraj Abhay Bhagat (Thakur Shyamnarayan Engineering College, virajb2005@gmail.com): MandiPulse — an Adaptive AI Perishable Agricultural Supply Chain, Spoilage Prediction & Mandi Price Arbitrage Platform aligned with Adaption Labs (Adaptive Data + AutoScientist + Adaptive Interfaces). Deliver a deep, judge-ready Architecture Specification, bespoke high-DPI visual diagrams, and a visually verified Round 1 PPTX built directly on the official ADAPTIX_2026_Round_1_PPT_Template.",
+  "tasks": [
+    {
+      "id": "research-india-agri",
+      "agent": "gemini",
+      "tier": 1,
+      "kind": "research",
+      "mode": "write",
+      "file_scope": ["docs/01-domain-research.md"],
+      "timeout_seconds": 300,
+      "prompt": "Create docs/01-domain-research.md with authoritative, verifiable domain research for MandiPulse (Agricultural Supply Chain Management in India) for the Adaptics 2026 Open Innovation Hackathon. Include ONLY well-established, real, verifiable public reports and datasets (do not invent fake statistics or URLs): (1) NABCONS 2022 / Ministry of Food Processing Industries (MoFPI) Study on Post-Harvest Losses of Major Crops & Commodities in India (fruits & vegetables post-harvest loss ranges ~4.9%-15.05%, annual economic loss ~INR 1.52 lakh crore / ~$18B), (2) ICAR-CIPHET historical benchmark context, (3) Agricultural Census of India (~86% small and marginal farmers owning <2 hectares), (4) NCCD / MoFPI cold-chain gap (pack-houses, reefer vans, ripening chambers deficit vs bulk cold storage concentrated in potatoes), (5) AGMARKNET & e-NAM mandi price fragmentation & inter-mandi price dispersion, and (6) FAO global food loss context. Structure clearly with exact numbers, full proper citations (organization, report title, year, official URL domain), key pain points for smallholders & FPOs, and a concise 'Slide-Ready Fact Bank' at the bottom."
+    },
+    {
+      "id": "research-adaption-ai",
+      "agent": "qwen",
+      "tier": 1,
+      "kind": "deep_think",
+      "mode": "write",
+      "file_scope": ["docs/02-adaptive-ai-strategy.md"],
+      "timeout_seconds": 300,
+      "prompt": "Create docs/02-adaptive-ai-strategy.md detailing how MandiPulse natively leverages the Adaption Labs (hackathon technology partner) Adaptive AI paradigm — moving from static frontier LLM wrappers to continuously adapting, task-centric open-weight models. Cover: (1) Adaptive Data pipeline: Forge (ingesting APMC mandi bulletins, ICAR crop-spoilage advisories, state horticulture PDFs into structured training records), Blueprint (enforcing agricultural safety rules — never hallucinate pesticide/price guarantees, enforce confidence bands and local units like quintal/crate), and Expand Your World (localizing training data across 12+ Indian vernacular languages & regional mandi slang like Marathi, Hindi, Telugu, Tamil, Kannada, Punjabi); (2) AutoScientist automated LoRA/QLoRA fine-tuning loop for compact 3B-8B open-weight models specialized for perishable dispatch & multilingual intent parsing, retraining weekly on closed-loop ground truth (actual mandi sale receipts & arrival spoilage scores) to prevent seasonal/monsoon model drift; (3) Adaptive Interfaces (multimodal voice-first + photo-grading + low-bandwidth SMS/WhatsApp cards that adapt to farmer literacy and local crop calendar); (4) 100% data & model weight ownership for FPOs/state agri-boards. Keep it grounded, concrete, and realistic for both a 48-hour hackathon MVP and production rollout."
+    },
+    {
+      "id": "physics-spoilage-algo",
+      "agent": "hermes",
+      "tier": 1,
+      "kind": "analysis",
+      "mode": "write",
+      "file_scope": ["docs/03-spoilage-routing-math.md"],
+      "timeout_seconds": 300,
+      "prompt": "Create docs/03-spoilage-routing-math.md specifying the deterministic physics + ML optimization core of MandiPulse so judges see genuine engineering depth instead of an LLM wrapper. Include: (1) Crop Perishability & Remaining Shelf-Life (RSL) Clock using temperature-accelerated Q10 / Arrhenius decay curves parameterized by crop (tomato, onion, banana, leafy greens, mango), harvest maturity stage, ambient/transit temperature T(t), and relative humidity RH(t), with a clear worked numerical example for Nashik tomatoes in 36C heat; (2) Net Realizable Value (NRV) Mandi Arbitrage Formula: NRV(m, t_hold) = P_hat(m, t_arrive) * Q * (1 - L_spoil(T, RH, t_transit + t_hold)) - C_transport(d_m, Q) - C_commission(m) - C_coldstore(t_hold) - Risk_penalty(sigma_m); (3) 3-Action Decision Policy: SELL_NOW (optimal mandi), HOLD_IN_COLD_STORE (when marginal price appreciation > storage fee + marginal decay), or DIVERT_TO_PROCESSING/LOCAL_FPO (when RSL < transit time); (4) Sensor-free Day-1 fallback (using Open-Meteo/IMD hyperlocal temperature/humidity forecast + smartphone photo ripeness score) vs Optional IoT upgrade (BLE/LoRaWAN temperature/humidity logger for FPO cold rooms). Include clean equations, pseudocode, and data tables."
+    },
+    {
+      "id": "product-ux-voice",
+      "agent": "copilot",
+      "tier": 1,
+      "kind": "planning",
+      "mode": "write",
+      "file_scope": ["docs/04-user-journey-and-ux.md"],
+      "timeout_seconds": 300,
+      "prompt": "Create docs/04-user-journey-and-ux.md defining MandiPulse's zero-friction user journeys and adaptive UX for three personas: (1) Smallholder Farmer (e.g., Ramesh in Nashik/Satara, 1.5 acres of tomatoes, basic Android phone, Marathi voice + WhatsApp/IVR, intermittent 2G/3G); (2) FPO Aggregator / Collection Center Manager (pooling 15-40 farmers into shared reefer/mini-truck dispatches via an offline-capable PWA cockpit); (3) Cold-Storage Operator (listing idle chamber capacity and dynamic per-crate hourly rates). Detail the exact 60-second end-to-end user flow from voice note + crate photo -> instant spoilage countdown + top-3 Net Realizable Value mandi cards -> one-tap transport/cold-store booking -> post-sale receipt photo feedback loop. Explain accessibility choices (audio readback, visual traffic-light shelf-life badges, zero English required, SMS fallback)."
+    },
+    {
+      "id": "impact-economics-risk",
+      "agent": "kiro",
+      "tier": 1,
+      "kind": "spec",
+      "mode": "write",
+      "file_scope": ["docs/05-impact-feasibility-risks.md"],
+      "timeout_seconds": 300,
+      "prompt": "Create docs/05-impact-feasibility-risks.md covering Implementation Feasibility, Expected Impact, KPIs, Scale, and Risk Safeguards for MandiPulse. Include: (1) Clear realistic separation of Phase 0 (48-hour Hackathon MVP: AGMARKNET/mocked live mandi feed + Open-Meteo weather + Q10 spoilage engine + NRV router + Marathi/Hindi voice-to-recommendation web/WhatsApp demo + synthetic Adaption-style dataset & LoRA eval pipeline) vs Phase 1 (90-day 5-FPO Maharashtra pilot) vs Phase 2 (multi-state FPO & cold-chain marketplace scale); (2) Quantified measurable KPIs with conservative, defensible targets (e.g., 20-35% reduction in transit/pre-sale spoilage for routed lots, 8-15% net farmer realization lift after transport costs, <5s voice-to-decision latency, +15-25% off-peak cold-storage utilization, CO2e saved from avoided food waste); (3) Key feasibility constraints (mandi arrival data lag, rural 2G connectivity, farmer trust in AI advice, cold-chain hardware cost) and exact mitigations; (4) Risks & safeguards (India DPDP Act 2023 consent & data minimization, human-in-the-loop FPO verification, transparent confidence intervals on price forecasts, anti-cartel/fairness safeguards so large traders cannot game recommendations)."
+    },
+    {
+      "id": "competitive-differentiation",
+      "agent": "vibe",
+      "tier": 1,
+      "kind": "analysis",
+      "mode": "write",
+      "file_scope": ["docs/06-innovation-and-competition.md"],
+      "timeout_seconds": 300,
+      "prompt": "Create docs/06-innovation-and-competition.md analyzing MandiPulse's core innovation and competitive moat for Adaptics 2026 judges. Include: (1) Core Innovation Thesis: unifying thermodynamic spoilage physics (Q10 remaining shelf-life) + net-of-spoilage mandi price arbitrage + Adaption-style continuously adapting vernacular AI in a single zero-hardware-on-Day-1 decision engine; (2) Crisp Comparison Matrix comparing MandiPulse against e-NAM, Agmarknet, DeHaat, Ninjacart, and informal WhatsApp broker networks across 6 concrete dimensions (Perishability-Aware Routing, Net Realizable Value Arbitrage, Zero-Hardware Day-1 Entry, Vernacular Voice-First UX, Adaptive Closed-Loop Learning, Farmer Data Ownership); (3) Why farmers & FPOs adopt it immediately (no app download required via WhatsApp/IVR, immediate rupee gain visible on first harvest, shared FPO transport pooling); (4) Explicit assumptions & external dependencies (AGMARKNET/e-NAM API availability, Open-Meteo/IMD weather APIs, WhatsApp Business/Twilio IVR, FPO onboarding partners, optional BLE sensor vendors)."
+    },
+    {
+      "id": "system-architecture",
+      "agent": "codex",
+      "tier": 0,
+      "kind": "architecture",
+      "mode": "write",
+      "file_scope": ["docs/00-system-architecture.md"],
+      "timeout_seconds": 360,
+      "prompt": "Create docs/00-system-architecture.md as the authoritative Chief Architect specification for MandiPulse (Adaptive Perishable Agri-Supply Chain & Mandi Arbitrage Platform). Design a production-grade yet hackathon-feasible modular architecture covering: (1) System Architecture Diagram (clean ASCII + Mermaid flowchart) showing 5 layers: Channels (WhatsApp/IVR Voice, Offline-First PWA for FPOs, Optional BLE/LoRa Cold-Room Gateway) -> Ingestion & Normalization (AGMARKNET/e-NAM daily/intraday price feed, Open-Meteo/IMD weather grid, OSRM road travel-time matrix) -> Core Decision Engine (Q10/Arrhenius Spoilage Clock + NRV Arbitrage Optimizer + Shared-Truck Pooler) -> Adaptive AI Layer (Adaption Labs Adaptive Data Forge/Blueprint/Expand + AutoScientist LoRA fine-tuning loop on closed-loop mandi sale outcomes) -> Storage & Observability (PostgreSQL + PostGIS + TimescaleDB, Redis cache, S3/MinIO audio/photo store); (2) Core Data Models / SQL schema (farmers, harvest_lots, mandi_prices, cold_stores, dispatch_recommendations, outcome_feedback); (3) Core REST API contracts (/v1/lots/intake, /v1/lots/{id}/optimize, /v1/mandis/nrv-matrix, /v1/fpo/pool-dispatch, /v1/feedback/outcome); (4) Technology Stack clearly split into 'Hackathon 48h MVP Stack' vs 'Production Scale Stack'; (5) Non-functional requirements (offline resilience, p95 < 4s voice response, DPDP-compliant PII isolation)."
+    },
+    {
+      "id": "visual-diagram-spec",
+      "agent": "kimi",
+      "tier": 1,
+      "kind": "creative_ui",
+      "ui_forge": true,
+      "mode": "write",
+      "file_scope": ["diagrams/generate_diagrams.py"],
+      "depends_on": [
+        "system-architecture",
+        "physics-spoilage-algo",
+        "research-india-agri",
+        "impact-economics-risk",
+        "competitive-differentiation"
+      ],
+      "timeout_seconds": 360,
+      "prompt": "Read the docs/ files created in Wave 1 and write a clean, self-contained Python script diagrams/generate_diagrams.py (using matplotlib + numpy + Pillow, with MPLCONFIGDIR=/tmp/mplconfig fallback) that generates 5 ultra-crisp, publication-grade 300-DPI PNG visual strips sized specifically to fit the open lower visual strip (11.88 in x 1.42 in, i.e., aspect ratio ~8.36:1, pixel dimensions ~3564x426 at 300 DPI) of Slides 3, 4, 5, 6, and 7 of the dark-charcoal/gold Adaptics 2026 PPTX template. Design palette MUST harmonize seamlessly with the official template: canvas background #141416 (or transparent PNG), card surface #1E1F24 with #383A42 1px border, primary accent Adaptics Amber-Gold #E5A93C, secondary Agri-Emerald #2ECC71, alert Coral #E05A47, primary text #F4F4F6, muted label #9FA4B0, clean DejaVu Sans typography, zero overlapping text, generous padding, generous readable font sizes (equivalent to >=10-11pt when placed at 11.88 in width). Generate exactly these 5 files in diagrams/: (1) diagrams/slide3_problem_stats.png — 4 crisp horizontal KPI stat cards summarizing verified Indian agri-loss stats from docs/01-domain-research.md (e.g., 86% Smallholders <2ha, ~15% Perishable F&V Loss, INR 1.52L Cr Annual Loss, Pack-House Deficit); (2) diagrams/slide4_solution_flow.png — 5-stage horizontal architecture/workflow chevron diagram (1. Vernacular Voice/Photo -> 2. Q10 Spoilage Clock -> 3. NRV Mandi Arbitrage -> 4. Adaption Feedback Loop -> 5. Sell / Cold-Store / Pool Dispatch); (3) diagrams/slide5_diff_matrix.png — Compact, crisp dark-theme comparison matrix table (MandiPulse vs e-NAM / Agmarknet / DeHaat / Ninjacart across 5 key capabilities with green checkmarks, amber partials, muted dashes); (4) diagrams/slide6_architecture_roadmap.png — Left half: 4-layer Tech Architecture stack badges (Channels -> Physics/NRV Engine -> Adaption Labs AI -> PostGIS/FastAPI); Right half: 3-phase Delivery Timeline (48h MVP -> 90d FPO Pilot -> Multi-State Scale); (5) diagrams/slide7_impact_kpis.png — 4 high-impact metric tiles with gold/emerald accent bars showing conservative target KPIs from docs/05-impact-feasibility-risks.md. Run `python3 diagrams/generate_diagrams.py` at the end to verify all 5 PNGs generate cleanly with zero warnings."
+    },
+    {
+      "id": "slide-content-json",
+      "agent": "opencode",
+      "tier": 2,
+      "kind": "docs",
+      "mode": "write",
+      "file_scope": ["deck/slides_content.json"],
+      "depends_on": [
+        "research-india-agri",
+        "research-adaption-ai",
+        "physics-spoilage-algo",
+        "product-ux-voice",
+        "impact-economics-risk",
+        "competitive-differentiation",
+        "system-architecture"
+      ],
+      "timeout_seconds": 300,
+      "prompt": "Synthesize all Wave 1 docs in docs/ into deck/slides_content.json containing crisp, evaluator-ready, strictly length-budgeted copy for every single placeholder across Slides 1 to 8 of assets/ADAPTIX_2026_Round_1_PPT_Template.pptx. IMPORTANT CONSTRAINTS: Each card body box in Slides 3-7 is 5.48 in wide by 0.90 in tall, so EVERY card body MUST be concise (max 210-250 characters or 3 tight bullet lines, ~32-40 words max per card!) so it fits cleanly at 10.5-11pt without EVER overflowing its rounded box. Use ONLY verified facts & citations from docs/01-domain-research.md (zero fabricated stats). Participant info: Participant name = 'Viraj Abhay Bhagat', Email = 'virajb2005@gmail.com', LinkedIn = 'Thakur Shyamnarayan Engineering College (B.E. 2029) — Optional at Round 1', Project title = 'MandiPulse: Adaptive Perishable Agri-Supply Chain & Mandi Arbitrage AI', Selected problem domain = 'Agricultural Supply Chain Management', Project category / technology area = 'Adaptive AI, Predictive Physics, Vernacular Voice/WhatsApp, Geospatial Routing'. JSON schema must have top-level keys: slide1 (participant_name, project_title, tagline_override), slide2 (participant_name, project_title, email, linkedin, domain, category), slide3 (subtitle, problem_statement, who_affected, why_matters, existing_gaps), slide4 (subtitle, solution_overview, how_it_works, target_users, key_features), slide5 (subtitle, what_innovative, how_different, why_adopt, assumptions), slide6 (subtitle, tech_tools, implementation_approach, feasibility_constraints, future_scope), slide7 (subtitle, expected_benefits, measure_success, scale_accessibility, risks_safeguards), slide8 (subtitle, one_sentence, key_takeaway, references). Validate JSON syntax before finishing."
+    },
+    {
+      "id": "pptx-builder-script",
+      "agent": "kilo",
+      "tier": 2,
+      "kind": "implement",
+      "mode": "write",
+      "file_scope": ["deck/build_deck.py"],
+      "depends_on": ["system-architecture"],
+      "timeout_seconds": 300,
+      "prompt": "Write a rock-solid, zero-third-party-PPTX-dependency Python script deck/build_deck.py (using only Python stdlib zipfile, xml.etree.ElementTree, shutil, json, pathlib, and PIL.Image to read PNG dimensions) that builds deck/MandiPulse_Adaptics_2026_Round1.pptx directly from assets/ADAPTIX_2026_Round_1_PPT_Template.pptx and deck/slides_content.json + diagrams/slide{3..7}_*.png. CRITICAL OOXML REQUIREMENTS: (1) Preserve 100% of the official template's master layouts, dark charcoal textured backgrounds, MnM x Adaption x Adaptics logos, golden curves, and rounded cards; (2) Inspect the exact shape names in slides 1-8 of assets/ADAPTIX_2026_Round_1_PPT_Template.pptx (e.g. Google Shape;93;p13 on slide1, card body shapes on slides 2-8, and the 'Tip:' shapes on slides 3, 4, 6); (3) Replace placeholder text inside each shape's <p:txBody> cleanly, expanding body text box height slightly to fit within its parent rounded card (e.g. from y=2.66 h=0.80 and y=4.13 h=0.80) and using crisp 10.5pt-11pt light gray/white (#E6E8EC) text with proper paragraph spacing and line wrapping so ZERO text ever overflows its card border; (4) On Slide 1, update 'Participant name: [Enter your full name] | Project title: [Enter project title]' cleanly; on Slide 2, fill all 6 registration cards cleanly; on Slide 8, fit 'Your solution in one sentence', 'Key takeaway', and 'References / sources' cleanly inside their cards; (5) Remove all 'Tip: ...' instruction shapes on slides 3, 4, 6; (6) Embed the 5 generated PNG diagrams (diagrams/slide3_problem_stats.png on slide3, slide4_solution_flow.png on slide4, slide5_diff_matrix.png on slide5, slide6_architecture_roadmap.png on slide6, slide7_impact_kpis.png on slide7) in the lower strip at x=0.92in, y=5.12in, w=11.90in, h=1.42in (preserving aspect ratio) by copying PNGs into ppt/media/, registering image/png in [Content_Types].xml if missing, adding relationship entries in ppt/slides/_rels/slideN.xml.rels, and appending valid <p:pic> elements with unique nvPicPr id; (7) Remove Slide 9 (the pre-submission checklist) cleanly from ppt/presentation.xml (<p:sldIdLst>), ppt/_rels/presentation.xml.rels, [Content_Types].xml, and zip archive so the final deck is an exact 8-slide submission with zero leftover template checklist; (8) Register XML namespaces cleanly so LibreOffice Impress and Microsoft PowerPoint open the PPTX with zero repair warnings."
+    },
+    {
+      "id": "architecture-master-doc",
+      "agent": "cline",
+      "tier": 2,
+      "kind": "docs",
+      "mode": "write",
+      "file_scope": ["docs/ARCHITECTURE_MASTER.md"],
+      "depends_on": [
+        "system-architecture",
+        "research-adaption-ai",
+        "physics-spoilage-algo",
+        "product-ux-voice"
+      ],
+      "timeout_seconds": 300,
+      "prompt": "Compile docs/ARCHITECTURE_MASTER.md by unifying docs/00-system-architecture.md, docs/02-adaptive-ai-strategy.md, docs/03-spoilage-routing-math.md, and docs/04-user-journey-and-ux.md into a single cohesive, judge-ready Technical Architecture Blueprint for MandiPulse (Adaptics 2026 — Viraj Abhay Bhagat). Include: Executive Summary, System Architecture Mermaid Diagram, Data Ingestion & Real-Time Feeds, Q10 Spoilage Clock & NRV Arbitrage Engine (equations + worked Nashik tomato example), Adaption Labs Adaptive Data & AutoScientist Closed-Loop Pipeline, Vernacular Voice/WhatsApp & FPO PWA UX Flow, Core Database Schema & API Surface, Security/DPDP Safeguards, and a crisp 48-Hour Round 2 Implementation Plan. Avoid repeating raw boilerplate; make it tight, authoritative, and cross-referenced."
+    },
+    {
+      "id": "deck-validation-tests",
+      "agent": "goose",
+      "tier": 2,
+      "kind": "tests",
+      "mode": "write",
+      "file_scope": ["tests/validate_deck.py"],
+      "depends_on": ["system-architecture"],
+      "timeout_seconds": 240,
+      "prompt": "Create tests/validate_deck.py (pure Python stdlib zipfile + xml.etree.ElementTree + pathlib) that thoroughly validates deck/MandiPulse_Adaptics_2026_Round1.pptx before submission. Checks must assert: (1) file exists and opens as valid ZIP; (2) exactly 8 slides present in ppt/presentation.xml and ppt/slides/; (3) ZERO unresolved bracket placeholders like '[Enter', '[Your', '[Describe', '[Explain', '[List', '[Choose', '[Profile', '[Summarize', '[What', '[Mention', '[Suggest', '[Could', '[Compare', '[Identify', '[Outline', '[A short'; (4) ZERO template 'Tip:' strings or 'Submission Checklist' text remaining; (5) Participant name 'Viraj Abhay Bhagat', email 'virajb2005@gmail.com', and project name 'MandiPulse' appear; (6) Slides 3, 4, 5, 6, 7 each contain a valid embedded <p:pic> pointing to an existing PNG in ppt/media/ with matching rel ID in slideN.xml.rels; (7) No single card body text exceeds 340 chars (overflow guard); (8) Prints a clean PASS/FAIL summary table and exits 0 on pass, 1 on any failure."
+    },
+    {
+      "id": "readme-and-pitch-notes",
+      "agent": "aider",
+      "tier": 2,
+      "kind": "docs",
+      "mode": "write",
+      "file_scope": ["README.md", "docs/SPEAKER_NOTES.md"],
+      "depends_on": [
+        "research-india-agri",
+        "system-architecture",
+        "impact-economics-risk"
+      ],
+      "timeout_seconds": 300,
+      "prompt": "Create two concise, high-impact files: (1) README.md for the MandiPulse Adaptics 2026 submission repository (Viraj Abhay Bhagat, Thakur Shyamnarayan Engineering College), summarizing the problem, MandiPulse's Adaptive AI + Q10 Spoilage + NRV Mandi Arbitrage solution, repository layout (docs/, diagrams/, deck/, tests/), commands to regenerate diagrams, rebuild deck/MandiPulse_Adaptics_2026_Round1.pptx, run tests/validate_deck.py, and export PDF via LibreOffice; (2) docs/SPEAKER_NOTES.md containing a crisp 3-minute slide-by-slide Round 1/Round 2 pitch script (Slides 1-8, ~20-25 seconds per slide) plus Top 8 tough hackathon judge Q&A answers (covering data accuracy, farmer adoption, Adaption Labs integration, hardware vs zero-hardware, cold-chain liquidity, and realistic 48h MVP scope)."
+    },
+    {
+      "id": "cross-model-audit",
+      "agent": "cursor",
+      "tier": 0,
+      "kind": "audit",
+      "mode": "read",
+      "depends_on": [
+        "visual-diagram-spec",
+        "slide-content-json",
+        "pptx-builder-script",
+        "architecture-master-doc",
+        "deck-validation-tests",
+        "readme-and-pitch-notes"
+      ],
+      "timeout_seconds": 300,
+      "prompt": "Perform an independent cross-model pre-submission audit across docs/, diagrams/generate_diagrams.py, deck/slides_content.json, deck/build_deck.py, tests/validate_deck.py, and README.md. Check specifically for: (1) Factual & citation consistency across all docs and deck/slides_content.json (flag any unverified or contradictory numbers); (2) OOXML correctness bugs in deck/build_deck.py (broken relationship IDs, duplicate nvPicPr ids, malformed slide removal, text box clipping/overflow risk); (3) Visual readability risks in diagrams/generate_diagrams.py (font sizes too small at 11.88x1.42 in, text overlaps, poor dark-background contrast); (4) Alignment with the Adaptics 2026 Round 1 Submission Checklist. Output a concise, prioritized list of MUST-FIX and NICE-TO-HAVE items with exact file paths and line references."
+    }
+  ]
+}
