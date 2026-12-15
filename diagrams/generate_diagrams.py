@@ -51,15 +51,15 @@ def problem(ax):
     # docs/01 §1, §3 and §4. Per 10,000 farmers: 1.2 pack-houses vs 8+
     # needed. Per 100,000: 3 reefers vs 15+. Normalize each independently.
     stats = [
-        ("Farm size", "86%", "Farmers with under 2 ha", "Agricultural Census 2021"),
-        ("Fruit & vegetables", "4.9–15.1%", "Post-harvest loss", "NABCONS 2022"),
-        ("Annual loss", "₹1.52 lakh crore", "Across agricultural commodities", "NABCONS 2022"),
-        ("Cold-chain deficit", "≤15% / ≤20%", "Pack-house / reefer needs met", "NCCD 2023"),
+        ("Farm size", "86%", "Small & marginal (<2 ha)", "Agricultural Census 2015–16"),
+        ("Fruit & vegetables", "4.9–15.1%", "Post-harvest loss range", "NABCONS / MoFPI 2022"),
+        ("Annual loss", "₹1.52 lakh crore", "Across agri commodities", "NABCONS / MoFPI 2022"),
+        ("Cold-chain gap", "Severe deficit", "Pack-houses & reefers", "NCCD / MoA&FW"),
     ]
     for (left, _), (topic, value, metric, source) in zip(tiles(ax), stats):
         x = left + 12
         label(ax, x, 17, topic, 11.5, color=MUTED)
-        label(ax, x, 43, value, 19 if topic == "Annual loss" else 21, color=GOLD, bold=True)
+        label(ax, x, 43, value, 16 if len(value) > 15 else (19 if topic == "Annual loss" else 21), color=GOLD, bold=True)
         label(ax, x, 66, metric, 11.5)
         label(ax, x, 86, source, 10, color=MUTED)
 

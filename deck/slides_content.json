@@ -1,0 +1,55 @@
+{
+  "slide1": {
+    "participant_name": "Viraj Abhay Bhagat",
+    "project_title": "MandiPulse — Adaptive Perishable Agri-Supply Chain AI"
+  },
+  "slide2": {
+    "participant_name": "Viraj Abhay Bhagat",
+    "project_title": "MandiPulse: Adaptive Perishable Agri-Supply Chain AI",
+    "email": "virajb2005@gmail.com",
+    "linkedin": "Thakur Shyamnarayan Engineering College (B.E. 2029) — Optional at Round 1",
+    "domain": "Agricultural Supply Chain Management",
+    "category": "Adaptive AI, Predictive Physics, Vernacular Voice/WhatsApp, Geospatial Routing"
+  },
+  "slide3": {
+    "subtitle": "Smallholders lose perishable produce value to ambient heat, fragmented cold chains, and blind mandi pricing.",
+    "problem_statement": "India loses ~₹1.52 lakh crore annually to post-harvest wastage, with 4.9–15.1% losses in fruits & vegetables (NABCONS/MoFPI 2022). Without spoilage-aware routing, 12h at 36°C destroys ~34% of tomato value.",
+    "who_affected": "86% of Indian farmers are small and marginal (<2 ha; Agri Census 2015–16), alongside FPO collection centers and rural cold-storage operators facing erratic off-peak demand.",
+    "why_matters": "High inter-mandi price dispersion meets rapid thermal decay: selling blindly at the nearest mandi forfeits arbitrage, while chasing distant higher-price mandis without pre-cooling causes severe transit spoilage.",
+    "existing_gaps": "AGMARKNET/e-NAM display historical prices without spoilage physics or net-of-cost routing. Cold storage is skewed toward potatoes, leaving village pack-houses and reefer logistics severely under-served."
+  },
+  "slide4": {
+    "subtitle": "MandiPulse combines Q10 spoilage physics, net-return mandi arbitrage, and Adaption-style adaptive vernacular AI.",
+    "solution_overview": "An adaptive perishable dispatch engine that ranks nearby mandis, cold stores, and FPO shared trucks by Net Realizable Value (NRV): expected price minus Q10 spoilage loss, transport, fees, and volatility risk.",
+    "how_it_works": "1) Farmer sends Marathi/Hindi voice note + crate photo on WhatsApp/IVR. 2) Q10 clock predicts remaining shelf life using live weather. 3) NRV engine ranks Sell Now / Hold in Cold Store / Pool Dispatch.",
+    "target_users": "• Smallholder farmers (budget Android/2G, zero English needed)\n• FPO aggregators pooling 15–40 smallholder lots into shared loads\n• Cold-storage operators monetizing idle chamber slots",
+    "key_features": "• Zero-app WhatsApp/IVR voice intake with SMS fallback\n• Sensor-free Day-1 Q10 spoilage clock (weather + photo grade)\n• Net-of-spoilage NRV mandi arbitrage & FPO load pooler\n• Closed-loop settlement learning via Adaption Labs pipeline"
+  },
+  "slide5": {
+    "subtitle": "Moving beyond static price portals to physics-grounded, continuously adapting vernacular decision intelligence.",
+    "what_innovative": "Unifies deterministic Q10/Arrhenius thermal decay math with live NRV mandi arbitrage and Adaption Labs' closed-loop AI (Adaptive Data + AutoScientist LoRA tuning) so models self-correct every harvest season.",
+    "how_different": "e-NAM/Agmarknet only list raw prices; DeHaat/Ninjacart focus on B2B procurement; WhatsApp brokers give unstructured quotes. MandiPulse calculates exact net rupees after spoilage, transit, and price risk.",
+    "why_adopt": "Zero hardware or app install on Day 1—works inside WhatsApp/IVR in <60 seconds. Farmers immediately see concrete rupee gains (e.g., ₹5,200–₹6,600 saved per 1,000 kg tomato lot in 36°C Nashik heat).",
+    "assumptions": "Relies on AGMARKNET/e-NAM price feeds, Open-Meteo/IMD hyperlocal weather, OSRM road travel times, and FPO onboarding for shared transport and receipt verification. Optional BLE loggers come in Phase 2."
+  },
+  "slide6": {
+    "subtitle": "Modular architecture designed for a 48-hour working MVP today and seamless multi-state FPO scaling tomorrow.",
+    "tech_tools": "FastAPI (Python), PostgreSQL + PostGIS + TimescaleDB, Redis, Open-Meteo & AGMARKNET feeds, OSRM routing, WhatsApp/IVR webhooks, and Adaption Labs (Adaptive Data Forge/Blueprint/Expand + AutoScientist LoRA).",
+    "implementation_approach": "• 48h MVP: AGMARKNET + Open-Meteo ingest, Q10 + NRV engine, Marathi/Hindi voice demo & FPO PWA.\n• 90d Pilot: 5 Maharashtra FPOs (Nashik–Pune–Mumbai) with receipt feedback.\n• Scale: Multi-state cold-chain network.",
+    "feasibility_constraints": "Mandi data lag, patchy 2G rural connectivity, and farmer trust in AI advice. Mitigated via <50 KB offline-first PWA/SMS fallback, conservative price confidence bands, and human-in-the-loop FPO sign-off.",
+    "future_scope": "Optional ₹800 BLE/LoRaWAN cold-room loggers, automated FPO reefer dispatch scheduling, expansion to 12+ Indian regional dialects via Adaption Expand, and processor-diversion links for near-expiry lots."
+  },
+  "slide7": {
+    "subtitle": "Measurable economic resilience for smallholders, higher cold-chain utilization, and avoided food-waste emissions.",
+    "expected_benefits": "Cuts avoidable transit and pre-sale spoilage, raises net smallholder income without capital-heavy farm hardware, fills idle rural cold-room capacity, and lowers methane/CO2e emissions from wasted produce.",
+    "measure_success": "• 20–35% spoilage reduction on routed lots vs. matched controls\n• 8–15% net farmer income lift after transport & fees\n• <4 s p95 voice-to-recommendation latency on connected turns\n• +15–25% off-peak cold-store occupancy",
+    "scale_accessibility": "Voice-first WhatsApp/IVR eliminates English and smartphone storage barriers across India's rural base. Modular crop Q10 tables and Adaption vernacular expansion let MandiPulse scale across states and crops.",
+    "risks_safeguards": "India DPDP Act 2023 consent vault & PII isolation; transparent price ranges (never guaranteed quotes); manual FPO override on photo grading; anti-cartel rate limits preventing large traders from gaming routes."
+  },
+  "slide8": {
+    "subtitle": "Physics-aware, vernacular, adaptive supply-chain intelligence built for India's perishable smallholders.",
+    "one_sentence": "MandiPulse combines Q10 spoilage physics, net-return mandi arbitrage, and Adaption Labs' adaptive vernacular AI over WhatsApp/IVR so smallholder farmers cut post-harvest loss and capture higher net income from Day 1.",
+    "key_takeaway": "Not a static price dashboard or generic chatbot: MandiPulse pairs deterministic cold-chain physics with closed-loop adaptive AI—requiring zero farm hardware on Day 1 and proving rupee impact on the very first harvest lot.",
+    "references": "• NABCONS / MoFPI (2022): Post-Harvest Losses Study (~₹1.52L Cr; 4.9–15.1% F&V)\n• GoI Agricultural Census (2015–16): 86% small & marginal farmers (<2 ha)\n• NCCD / MoA&FW Cold-Chain Gap Assessment; AGMARKNET & e-NAM portals\n• Adaption Labs (adaptionlabs.ai): Adaptive Data & AutoScientist; Open-Meteo; FAO"
+  }
+}
