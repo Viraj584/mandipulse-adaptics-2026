@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --ground: #f6f3eb;
+  --surface-1: #ffffff;
+  --surface-2: #efebe0;
+  --border-subtle: #d6d1c4;
+  --border-strong: #a39d8e;
+  --ink-primary: #182019;
+  --ink-secondary: #4b544c;
+  --accent-primary: #1a7444;
+  --accent-primary-hover: #145c36;
+  --accent-primary-soft: #e6f3ec;
+  --on-accent-primary: #ffffff;
+  --accent-secondary: #bc892b;
+  --accent-secondary-soft: #faf2df;
+  --on-accent-secondary: #182019;
+  --status-danger: #b83227;
+  --status-danger-soft: #fbeae8;
+  --focus-ring: #1a7444;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #141614;
+  --surface-1: #1d201d;
+  --surface-2: #252a25;
+  --border-subtle: #2f352f;
+  --border-strong: #4a534a;
+  --ink-primary: #f2f0e9;
+  --ink-secondary: #a8b0a8;
+  --accent-primary: #34a867;
+  --accent-primary-hover: #2c9258;
+  --accent-primary-soft: #183022;
+  --on-accent-primary: #0d1610;
+  --accent-secondary: #e5a93c;
+  --accent-secondary-soft: #312714;
+  --on-accent-secondary: #141614;
+  --status-danger: #e05a47;
+  --status-danger-soft: #351b18;
+  --focus-ring: #34a867;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--ground);
+  color: var(--ink-primary);
+  font-family: "Inter", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: "Plus Jakarta Sans", "Noto Sans Devanagari", "Inter", sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.font-mono-num {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.tactile-btn {
+  transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease, border-color 140ms ease;
+}
+
+.tactile-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.reveal-enter {
+  animation: mpFadeRise 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes mpFadeRise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-enter,
+  .tactile-btn {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

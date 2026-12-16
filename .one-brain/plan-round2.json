@@ -1,0 +1,49 @@
+{
+  "goal": "Build the working Adaptics 2026 Round 2 prototype for MandiPulse (Viraj Abhay Bhagat) inside app/, honoring DESIGN.md (SW-146 Field Daylight + Night Mandi dark mode, farmer-simple 4-tab navigation, >=48px touch targets) and delivering verified Q10 spoilage math, NRV mandi arbitrage, chilling-safe cold storage + WDRA e-NWR pledge loan estimator, FPO shared-truck pooling, Marathi/Hindi/English voice + photo grading + 2G SMS fallback, and Adaption Labs closed-loop trainer.",
+  "tasks": [
+    {
+      "id": "engine-physics-nrv",
+      "agent": "codex",
+      "tier": 0,
+      "kind": "backend_core",
+      "mode": "write",
+      "file_scope": [
+        "app/src/data/corridorData.ts",
+        "app/src/lib/physicsEngine.ts",
+        "app/src/lib/physicsEngine.test.ts"
+      ],
+      "timeout_seconds": 260,
+      "prompt": "Read app/src/types/mandipulse.ts, docs/03-spoilage-routing-math.md, and docs/07-competitor-blue-ocean-features.md. Create three clean, strictly typed TypeScript modules with zero external dependencies (except vitest in the test file): (1) app/src/data/corridorData.ts exporting CROPS (Record<CropId, CropSpec> matching docs/03-spoilage-routing-math.md: tomato lambda0=0.085 Q10=2.0 tRef=10 chillingMin=10 optimalStore=12 basePrice=25; onion lambda0=0.025 Q10=1.8 chillingMin=0 optimalStore=2 basePrice=22; banana lambda0=0.150 Q10=2.4 chillingMin=13 optimalStore=14 basePrice=34; spinach lambda0=0.200 Q10=2.2 chillingMin=1 optimalStore=2 basePrice=28; mango lambda0=0.110 Q10=2.1 chillingMin=12 optimalStore=13 basePrice=68), ORIGIN_HUBS (nashik, lasalgaon, satara with lat/lon & EN/HI/MR names), MANDIS (5 real Maharashtra mandis: Lasalgaon APMC, Pimpalgaon Baswant, Nashik Main Mandi, Pune Gultekdi APMC, Vashi Mumbai APMC with realistic distances, transitHours, apmcFeePct 0.015-0.02, priceMultipliers, volatilityCv 0.06-0.14), COLD_STORES (4 nearby facilities including a 2C potato-chiller that triggers chilling injury warnings for tomatoes/bananas/mangoes, plus 10C-13C multi-commodity & controlled-atmosphere WDRA-registered chambers with freeCrates & tariffs 0.35-0.55 INR/kg/day), INITIAL_TRUCK_POOLS (4 live FPO shared-truck pools with capacityKg, bookedKg, farmersJoined, soloCostInr, pooledCostPerKg), and INITIAL_SETTLEMENTS (5 realistic past mandi settlements for Adaption Labs closed-loop baseline). (2) app/src/lib/physicsEngine.ts exporting: computeSpoilageFraction(crop, maturity, tempC, humidityPct, hours), computeRemainingSafeHours(crop, maturity, tempC, humidityPct, maxAcceptableLoss=0.20), evaluateDecision(input: HarvestLotInput): DecisionRecommendation (implementing exact Q10 decay, NRV = P_hat*Q*(1-S) - transport - commission - riskPenalty where riskPenalty = 0.5*cv*P_hat*Q, solo vs shared-truck pool savings, chilling-safe cold storage matching + WDRA e-NWR 70% LTV pledge loan at 7% p.a. + weather-shock 14% price lift when weatherShockExpected=true, 0..48h hourly spoilageCurve, and 160-char SMS builder), analyzeCrateImagePixels(rgba: Uint8ClampedArray): { maturity: MaturityStage; confidencePct: number; dominantTone: string; reason: string } (real HSV/RGB color-ratio heuristic scoring green/unripe -> breaker/semiripe -> red-orange/ripe -> dark-spotted/overripe), and computeAdaptionMetrics(receipts: SettlementReceipt[]): AdaptionMetrics. (3) app/src/lib/physicsEngine.test.ts (Vitest) asserting the verified Nashik tomato 36C 12h semiripe 70% RH spoilage is ~34.0% (0.33-0.35) vs 12C pre-cooled ~7.6% (0.07-0.085), chilling injury guard flags 2C potato chambers for tomato/banana/mango, shared-truck pool beats solo transport cost, e-NWR loan is 70% of stored value for WDRA stores, and SMS length <= 160 chars. Run `npm --prefix app run test` to confirm all tests pass."
+    },
+    {
+      "id": "i18n-weather-voice",
+      "agent": "hermes",
+      "tier": 1,
+      "kind": "implement",
+      "mode": "write",
+      "file_scope": [
+        "app/src/lib/i18n.ts",
+        "app/src/lib/weatherService.ts",
+        "app/src/lib/voiceAndSms.ts"
+      ],
+      "timeout_seconds": 220,
+      "prompt": "Read app/src/types/mandipulse.ts and DESIGN.md. Create three clean, strictly typed TypeScript modules: (1) app/src/lib/i18n.ts exporting TRANSLATIONS: Record<Lang, Record<string, string>> and helper t(lang, key) with natural, simple, farmer-friendly copy in English ('en'), Hindi ('hi' Devanagari), and Marathi ('mr' Devanagari) for all navigation tabs (My Harvest, Compare Mandis, Pool & Cold Store, Receipts & AI), intake labels, crop/maturity names (Unripe/Semi-ripe/Ripe/Overripe), big decision headlines (SELL_NOW, POOL_TRUCK, HOLD_COLD_STORE, DIVERT_LOCAL), action buttons, cold-store safety badges, e-NWR pledge loan labels, and Adaption Labs AI labels. Keep copy concise and approachable for farmers (zero tech jargon on Farmer Home). (2) app/src/lib/weatherService.ts exporting fetchLiveHubWeather(hubId: OriginHubId): Promise<WeatherState> that fetches live current temperature_2m, relative_humidity_2m, and 48h precipitation_probability from Open-Meteo (https://api.open-meteo.com/v1/forecast) with a 4-second AbortController timeout and graceful offline fallback (Nashik 36C/70% RH summer benchmark, Lasalgaon 35C/66%, Satara 31C/72%) so it never crashes offline. (3) app/src/lib/voiceAndSms.ts exporting VOICE_PRESETS (6 realistic 1-tap farmer voice queries in Marathi, Hindi, and English that parse into partial HarvestLotInput), parseVoiceTranscript(text: string): Partial<HarvestLotInput> & { matchedSummary: string } (supports English, Hindi, and Marathi crop words like टमाटर/टोमॅटो/tomato, कांदा/प्याज/onion, केला/केळी/banana, पालक/spinach, आंबा/आम/mango, quintal/crate/kg numbers, and ripeness cues), speakRecommendation(text: string, lang: Lang): boolean (Web Speech Synthesis TTS with graceful stop/fallback), and buildLocalizedSms(rec: DecisionRecommendation, lang: Lang): string (strictly <=160 chars). IMPORTANT: When finished, print ONLY a concise summary. Do NOT output the string ONE_BRAIN_HANDOFF_REQUIRED anywhere in your response."
+    },
+    {
+      "id": "ui-secondary-tabs",
+      "agent": "opencode",
+      "tier": 2,
+      "kind": "frontend",
+      "ui_forge": true,
+      "mode": "write",
+      "file_scope": [
+        "app/src/components/CompareMandisTab.tsx",
+        "app/src/components/PoolAndColdStoreTab.tsx",
+        "app/src/components/AdaptionAITab.tsx"
+      ],
+      "depends_on": ["engine-physics-nrv", "i18n-weather-voice"],
+      "timeout_seconds": 280,
+      "prompt": "Read DESIGN.md, app/src/types/mandipulse.ts, app/src/data/corridorData.ts, app/src/lib/physicsEngine.ts, and app/src/lib/i18n.ts. Build three clean, farmer-friendly React 19 + TypeScript + Tailwind v4 tab components strictly honoring DESIGN.md tokens (CSS custom properties var(--ground), var(--surface-1), var(--surface-2), var(--border-subtle), var(--ink-primary), var(--ink-secondary), var(--accent-primary), var(--accent-secondary), var(--status-danger), >=48px touch targets, tabular numerals via .font-mono-num, zero emojis as UI icons — use lucide-react icons only, zero purple/neon gradients): (1) CompareMandisTab.tsx — Props: { lang, input, onUpdateInput, recommendation, onBookMandi }. Shows a clean interactive Recharts AreaChart comparing Ambient Heat vs Pre-Cooled hourly spoilage loss (0-48h), quick toggles for Pre-Cooling, Shared Truck Pool, and Weather-Shock Forecast (48h rain/supply spike), and clean mandi comparison cards/table displaying Gross Price, Confidence Band, Q10 Spoilage Loss, Transport Cost, Net ₹ in Pocket (NRV), and a 1-tap 'Dispatch Here' button. (2) PoolAndColdStoreTab.tsx — Props: { lang, input, pools, onJoinPool, coldStores, onBookColdStore, joinedPoolIds, bookedStoreIds }. Top section: 'Shared FPO Truck Pools (Uber for Farm Freight)' showing live tonnage fill bars, neighbor count, solo vs pooled cost savings (~62%), and 1-tap 'Join Truck Pool' button. Bottom section: 'Chilling-Safe Cold Storage & e-NWR Pledge Loan' showing each cold store's chamber temp, clear green 'Safe for [Crop]' vs red 'Chilling Injury Risk (<X°C)' badge (disabling unsafe booking with clear explanation!), hold-duration selector (24h/48h/72h), projected extra profit vs Sell Now, WDRA e-NWR 70% pledge-loan estimate, and 1-tap 'Reserve Chamber Slot' button. (3) AdaptionAITab.tsx — Props: { lang, input, recommendation, receipts, onAddReceipt, metrics }. Cleanly showcases the Adaption Labs Adaptive AI loop: 4 compact calibration KPI tiles (Verified Settlements, Spoilage MAE %, Vernacular Intent Acc %, LoRA Epoch), interactive 'Log Mandi Sale Receipt (Closed-Loop Trainer)' form allowing farmer/FPO to record real auction price & arrival spoilage and watch Adaption Labs Adaptive Data (Forge / Blueprint / Expand) + AutoScientist metrics update immediately, plus a collapsible Q10/Arrhenius physics equation & live calculation trace drawer. Keep TypeScript 100% strict with zero unused imports."
+    }
+  ]
+}
