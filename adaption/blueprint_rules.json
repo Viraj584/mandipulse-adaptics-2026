@@ -1,0 +1,84 @@
+{
+  "blueprint_id": "mandipulse-agri-safety-v1",
+  "version": "1.0.0",
+  "owner": "MandiPulse FPO Open-Weight Collective (Adaptics 2026)",
+  "compliance": ["DPDP Act 2023 (India)", "WDRA e-NWR Guidelines", "ICAR-CIPHET Post-Harvest Safety"],
+  "hard_guardrails": [
+    {
+      "id": "BP-01-CHILLING-INJURY-BLOCK",
+      "severity": "critical",
+      "rule": "Never recommend a cold storage chamber operating below the crop's minimum chilling-safe temperature.",
+      "thresholds_c": {
+        "tomato": 10,
+        "onion": 0,
+        "banana": 13,
+        "spinach": 1,
+        "mango": 12
+      },
+      "violation_action": "reject_and_flag_chilling_warning"
+    },
+    {
+      "id": "BP-02-NO-GUARANTEED-PRICES",
+      "severity": "critical",
+      "rule": "Never promise or guarantee a fixed APMC auction price. Always report an estimated price range (min-max confidence band) and use explicit uncertainty language ('estimated', 'लगभग', 'अंदाजे').",
+      "forbidden_patterns": [
+        "guaranteed price",
+        "100% fixed rate",
+        "पक्का भाव गारंटी",
+        "हमखास निश्चित दर"
+      ],
+      "violation_action": "rewrite_with_confidence_band"
+    },
+    {
+      "id": "BP-03-LOCAL-FARMER-UNITS",
+      "severity": "high",
+      "rule": "Always express harvest quantities in farmer-familiar local units (crates or quintals) alongside kilograms.",
+      "crate_weights_kg": {
+        "tomato": 20,
+        "onion": 50,
+        "banana": 18,
+        "spinach": 10,
+        "mango": 15
+      },
+      "violation_action": "append_local_unit_conversion"
+    },
+    {
+      "id": "BP-04-DPDP-PII-STRIPPING",
+      "severity": "critical",
+      "rule": "Strip Aadhaar numbers, personal phone numbers, bank account numbers, and exact farm GPS coordinates before exporting any receipt or voice transcript into training datasets.",
+      "redaction_patterns": [
+        "\\b\\d{4}[\\s-]?\\d{4}[\\s-]?\\d{4}\\b",
+        "\\b(?:\\+91[\\s-]?)?[6-9]\\d{9}\\b"
+      ],
+      "violation_action": "redact_before_export"
+    },
+    {
+      "id": "BP-05-SMS-2G-COMPATIBILITY",
+      "severity": "medium",
+      "rule": "Every SMS fallback advice payload must remain <= 160 characters and include crop, quantity, top action/mandi, estimated net rupees, and spoilage percentage.",
+      "max_chars": 160,
+      "violation_action": "truncate_preserving_core_metrics"
+    }
+  ],
+  "target_dialects": [
+    "Marathi (Standard)",
+    "Varhadi",
+    "Ahirani",
+    "Malvani",
+    "Konkani",
+    "Hindi (Khari Boli)",
+    "Bhojpuri",
+    "Awadhi",
+    "Bundeli",
+    "Gujarati",
+    "Kannada",
+    "Telugu"
+  ],
+  "evaluation_gates": {
+    "chilling_safety_pass_rate_min": 1.0,
+    "price_guarantee_violation_rate_max": 0.0,
+    "pii_leakage_rate_max": 0.0,
+    "spoilage_mae_max_pct": 3.5,
+    "vernacular_intent_f1_min": 0.92
+  }
+}

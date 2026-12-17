@@ -1,0 +1,64 @@
+{
+  "seed_multilingual_adapt": {
+    "run_id": "dataset-75356e03-dfe4-4973-bf6d-4447f935267c-1797503344231",
+    "dataset_id": "75356e03-dfe4-4973-bf6d-4447f935267c",
+    "estimated_minutes": 11.0,
+    "estimated_credits_consumed": 6.0,
+    "estimate": false,
+    "blueprint": null,
+    "multimodal_pricing_applied": false,
+    "credit_multiplier": null,
+    "estimatedMinutes": 11,
+    "estimatedCreditsConsumed": 6,
+    "multimodalPricingApplied": false
+  },
+  "raw_5000_upload": {
+    "dataset_id": "5f634d06-fab8-40d1-a735-f2817b871815",
+    "status": "pending"
+  },
+  "recommended_hyperparams": {
+    "model": "Qwen/Qwen3.5-4B",
+    "hyperparams": {
+      "training_type": "lora",
+      "n_epochs": 1.0,
+      "learning_rate": 1e-05,
+      "batch_size": "max",
+      "lora_r": 16.0,
+      "lora_alpha": 32.0,
+      "lora_dropout": 0.0,
+      "lora_trainable_modules": "all-linear",
+      "lr_scheduler_type": "cosine",
+      "min_lr_ratio": 0.1,
+      "scheduler_num_cycles": 0.5,
+      "warmup_ratio": 0.03,
+      "max_grad_norm": 1.0,
+      "weight_decay": 0.0,
+      "train_on_inputs": false,
+      "dpo_beta": null,
+      "dpo_normalize_logratios_by_length": null,
+      "rpo_alpha": null,
+      "simpo_gamma": null
+    }
+  },
+  "live_autoscientist_run": {
+    "id": "b6b9e9b1-9b99-49bc-a939-ff903a86cde6",
+    "dataset_id": "5f634d06-fab8-40d1-a735-f2817b871815",
+    "model": "Qwen/Qwen3.5-4B",
+    "status": "running",
+    "created_at": "2026-12-17 10:29:36.848000+00:00",
+    "completed_at": null,
+    "iterations_completed": 0.0,
+    "max_iterations": 2.0,
+    "target_win_rate": 0.85,
+    "best_win_rate": null,
+    "training_method": "instruction",
+    "alignment_dpo_fraction": null,
+    "best_hyperparams": null,
+    "column_mapping": null,
+    "warm_start": null,
+    "download_available": false,
+    "error": null,
+    "score_metric": "win_rate",
+    "best_accuracy": null
+  }
+}

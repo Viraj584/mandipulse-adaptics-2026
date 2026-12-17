@@ -9,3 +9,8 @@ app/node_modules/
 app/dist/
 app/tsconfig.tsbuildinfo
 .one-brain/assigned-plan*.json
+.env
+app/.env
+adaption/out/*.jsonl
+.one-brain/checkpoints/
+.venv-adaption/

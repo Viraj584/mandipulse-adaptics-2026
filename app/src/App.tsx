@@ -13,6 +13,7 @@ import { AdaptionAITab } from './components/AdaptionAITab';
 import { BookingModal } from './components/BookingModal';
 import { CompareMandisTab } from './components/CompareMandisTab';
 import { FarmerHomeTab } from './components/FarmerHomeTab';
+import { FarmerVoiceHelper } from './components/FarmerVoiceHelper';
 import { PoolAndColdStoreTab } from './components/PoolAndColdStoreTab';
 import {
   CROPS,
@@ -33,8 +34,9 @@ import type {
   TruckPoolRecord,
   WeatherState,
 } from './types/mandipulse';
+import type { PitchTabId } from './types/pitchAndAdaption';
 
-type TabId = 'harvest' | 'mandis' | 'pool' | 'ai';
+type TabId = PitchTabId;
 
 const INITIAL_INPUT: HarvestLotInput = {
   cropId: 'tomato',
@@ -381,6 +383,17 @@ export function App() {
           );
         })}
       </nav>
+
+      <FarmerVoiceHelper
+        lang={lang}
+        activeTab={activeTab}
+        input={input}
+        recommendation={recommendation}
+        onNavigateTab={setActiveTab}
+        onSetLang={setLang}
+        onUpdateInput={handleUpdateInput}
+        onConfirmRecommended={handleQuickConfirm}
+      />
 
       <BookingModal lang={lang} booking={booking} onClose={() => setBooking(null)} />
     </div>

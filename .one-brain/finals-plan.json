@@ -1,0 +1,111 @@
+{
+  "goal": "Upgrade MandiPulse for the Adaptics 2026 Grand Finals: (1) build a 50,000-row physics-verified + 12-dialect Adaption Labs Forge/Blueprint/Expand/AutoScientist dataset & training pipeline powered by the INR 46,000 Adaption credits, (2) embed an interactive ElevenLabs Conversational AI Voice Pitch & Farmer Assistant with live UI client-tools and offline stage fallback, and (3) verify every build/test/anti-slop gate before pitching to the jury.",
+  "tasks": [
+    {
+      "id": "adaption-dataset-blueprint",
+      "agent": "qwen",
+      "tier": 1,
+      "kind": "spec",
+      "mode": "write",
+      "file_scope": [
+        "adaption/README.md",
+        "adaption/blueprint_rules.json",
+        "adaption/seed_dataset.jsonl"
+      ],
+      "prompt": "Read docs/02-adaptive-ai-strategy.md, docs/03-spoilage-routing-math.md, and app/src/data/corridorData.ts. Create: (1) adaption/blueprint_rules.json defining strict Adaption Labs Blueprint behavioral & safety constraints (never promise fixed auction prices, always output confidence ranges, block chilling-unsafe cold storage <10C tomato / <13C banana / <12C mango, express farmer quantities in crates/quintals, preserve DPDP 2023 PII stripping); (2) adaption/seed_dataset.jsonl with 60 gold-standard, hand-crafted multilingual instruction/response pairs across Marathi, Hindi, English, Hinglish, Gujarati, Kannada, and Telugu covering vernacular voice parsing, NRV routing explanations, chilling-injury warnings, FPO shared-truck pooling, and e-NWR loan explanations; (3) adaption/README.md documenting the INR 46,000 Adaption credit budget allocation across Forge, Blueprint, Expand, and AutoScientist."
+    },
+    {
+      "id": "pitch-architecture-contract",
+      "agent": "codex",
+      "tier": 0,
+      "kind": "architecture",
+      "mode": "write",
+      "file_scope": [
+        "app/src/types/pitchAndAdaption.ts"
+      ],
+      "prompt": "Read app/src/types/mandipulse.ts and app/src/App.tsx. Create app/src/types/pitchAndAdaption.ts with strictly typed interfaces for: ElevenLabsPitchConfig (agentId, mode: 'jury-pitch' | 'farmer-copilot', voiceLang, fallbackToBrowserTts), PitchClientToolCommand (switchTab, applyPreset, togglePreCooling, toggleWeatherShock, setLang, triggerBookingDemo), JuryBeat (id, title, durationSec, tab, talkingPoints, liveActionCommand), and AdaptionCorpusStats (totalRows, languagesCount, blueprintPassRatePct, autoscientistRunId, baseModel, baselineMaePct, tunedMaePct, creditsBudgetInr). Keep zero external runtime dependencies."
+    },
+    {
+      "id": "adaption-pipeline-scripts",
+      "agent": "tier2",
+      "tier": 2,
+      "kind": "implement",
+      "mode": "write",
+      "depends_on": [
+        "adaption-dataset-blueprint"
+      ],
+      "file_scope": [
+        "adaption/generate_corridor_dataset.py",
+        "adaption/run_adaption_forge_expand.py",
+        "adaption/run_autoscientist.py",
+        "adaption/eval_benchmark.py"
+      ],
+      "prompt": "Build the Python dataset & Adaption Labs training pipeline under adaption/: (1) adaption/generate_corridor_dataset.py — deterministic, zero-external-dep script that generates 50,000 physics-verified JSONL training rows (train/val/test split) combining exact Q10 spoilage math, NRV mandi arbitrage across 5 Maharashtra mandis x 3 hubs x 5 crops x 4 maturities x weather shocks x cold-store chilling guards x shared-truck pools, plus Marathi/Hindi/English vernacular voice-to-JSON intent examples; outputs summary stats JSON to app/src/data/adaptionCorpusStats.json or stdout; (2) adaption/run_adaption_forge_expand.py — clean Adaption Labs Python SDK / REST script reading ADAPTION_API_KEY from env (with --dry-run mode) to upload seed + generated datasets, apply adaption/blueprint_rules.json, and trigger Expand Your World across 12 Indian languages; (3) adaption/run_autoscientist.py — launches an AutoScientist QLoRA fine-tuning + eval job on a 3B-8B open-weight model with budget guardrails for the INR 46,000 credit pool; (4) adaption/eval_benchmark.py — evaluates chilling-guard accuracy (must be 100%), JSON intent parse F1, and price-band compliance (0 guaranteed-price violations)."
+    },
+    {
+      "id": "elevenlabs-pitch-service",
+      "agent": "hermes",
+      "tier": 1,
+      "kind": "implement",
+      "mode": "write",
+      "depends_on": [
+        "pitch-architecture-contract"
+      ],
+      "file_scope": [
+        "app/src/lib/elevenLabsAgent.ts",
+        "app/src/data/pitchKnowledgeBase.ts"
+      ],
+      "prompt": "Read app/src/types/pitchAndAdaption.ts, docs/08-finals-pitch-and-elevenlabs-guide.md, and app/src/lib/voiceAndSms.ts. Create: (1) app/src/data/pitchKnowledgeBase.ts exporting the structured 90-second & 3-minute Jury Pitch beats, strong-points Q&A bank, future-scope roadmap, and ElevenLabs agent system prompt + client-tool definitions; (2) app/src/lib/elevenLabsAgent.ts implementing a clean zero-bloat ElevenLabs Conversational AI controller that dynamically loads the official https://elevenlabs.io/convai-widget/index.js custom element when an Agent ID (from VITE_ELEVENLABS_AGENT_ID or runtime config) is configured, bridges client-side UI actions (switch tab, toggle pre-cooling, toggle weather shock, switch EN/HI/MR), and provides an instant offline stage-safe Web Speech Synthesis fallback so the pitch never fails even on poor hackathon Wi-Fi."
+    },
+    {
+      "id": "ui-pitch-and-dataset-studio",
+      "agent": "agy",
+      "tier": 0,
+      "kind": "ui",
+      "ui_forge": true,
+      "mode": "write",
+      "depends_on": [
+        "pitch-architecture-contract",
+        "elevenlabs-pitch-service"
+      ],
+      "file_scope": [
+        "app/src/components/PitchAssistantDrawer.tsx",
+        "app/src/components/AdaptionAITab.tsx",
+        "app/src/App.tsx"
+      ],
+      "prompt": "Strictly honor DESIGN.md and design-contract.md (SW-146 Field Daylight + Night Mandi dark mode, crisp 1px borders, >=48px touch targets, tabular numerals, zero glassmorphism/purple gradients). (1) Create app/src/components/PitchAssistantDrawer.tsx: a clean collapsible 'AI Pitch Assistant (ElevenLabs)' drawer accessible from the top bar with two modes — 'Live ElevenLabs Voice Agent' (embeds <elevenlabs-convai> when Agent ID is provided or pasted in a local session input) and '90s Interactive Jury Walkthrough' (one-tap beat cards that narrate each feature and live-trigger app states like Nashik 36C tomato spoilage, chilling-injury block, shared-truck OTP, and Adaption Labs receipt calibration). (2) Upgrade app/src/components/AdaptionAITab.tsx to display the Adaption Labs Corpus & AutoScientist Run Readiness panel (50k physics-verified rows, Blueprint 100% chilling-safety guardrail pass rate, 12-dialect Expand coverage, and copyable AutoScientist run trace). (3) Wire PitchAssistantDrawer cleanly into app/src/App.tsx without disturbing the 4-tab farmer navigation."
+    },
+    {
+      "id": "finals-tests-and-docs",
+      "agent": "tier2",
+      "tier": 2,
+      "kind": "tests",
+      "mode": "write",
+      "depends_on": [
+        "adaption-pipeline-scripts",
+        "elevenlabs-pitch-service"
+      ],
+      "file_scope": [
+        "app/src/lib/elevenLabsAgent.test.ts",
+        "adaption/test_dataset_integrity.py"
+      ],
+      "prompt": "Write deterministic unit tests: (1) app/src/lib/elevenLabsAgent.test.ts (Vitest) validating pitch beats coverage, client tool dispatch mapping, Agent ID sanitization, and offline TTS fallback; (2) adaption/test_dataset_integrity.py (pytest/unittest) generating a 500-row sample via generate_corridor_dataset.py and asserting 100% chilling-safety compliance, valid JSONL schema, Q10 benchmark accuracy (~34.0% at 36C 12h), and zero PII leakage. Run npm --prefix app run test and python3 -m unittest adaption/test_dataset_integrity.py."
+    },
+    {
+      "id": "finals-audit-gate",
+      "agent": "cursor",
+      "tier": 0,
+      "kind": "audit",
+      "mode": "read",
+      "depends_on": [
+        "ui-pitch-and-dataset-studio",
+        "finals-tests-and-docs"
+      ],
+      "file_scope": [
+        "app/",
+        "adaption/"
+      ],
+      "prompt": "Run full pre-pitch verification gate: npm --prefix app run typecheck, npm --prefix app run test, npm --prefix app run build, python3 adaption/eval_benchmark.py, and UI-Forge anti-slop review against DESIGN.md. Verify zero hardcoded secrets/API keys, graceful offline Wi-Fi resilience for both Open-Meteo and ElevenLabs, and list any final stage-demo risks."
+    }
+  ]
+}

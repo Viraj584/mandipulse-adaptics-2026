@@ -1,0 +1,20 @@
+{
+  "seed_dataset_id": "c2e42498-5dd3-44c1-8fcb-044743a3f639",
+  "core_dataset_id": "e0674524-d09d-46a0-921c-18523079d4c8",
+  "expand_error": "ValueError('rows=3000 is more than this dataset can add; the most is 480')",
+  "live_adapt": {
+    "run_id": "dataset-2743b466-2300-43cc-9ba1-7fdee088d670-1797503281282",
+    "dataset_id": "2743b466-2300-43cc-9ba1-7fdee088d670",
+    "estimated_minutes": 42.0,
+    "estimated_credits_consumed": 25.0,
+    "estimate": false,
+    "blueprint": null,
+    "multimodal_pricing_applied": false,
+    "credit_multiplier": null,
+    "estimatedMinutes": 42,
+    "estimatedCreditsConsumed": 25,
+    "multimodalPricingApplied": false
+  },
+  "hp_error": "UnprocessableEntityError('Error code: 422 - {\\'statusCode\\': 422, \\'error\\': \\'Unprocessable Entity\\', \\'message\\': \\'Dataset is not ready yet. Wait until it has finished processing (status \"succeeded\") before requesting hyperparameters.\\', \\'code\\': \\'TRAINING_NOT_ELIGIBLE\\'}')",
+  "autoscientist_error": "UnprocessableEntityError('Error code: 422 - {\\'statusCode\\': 422, \\'error\\': \\'Unprocessable Entity\\', \\'message\\': \\'This dataset is not ready for training (status: launching). Poll GET /datasets/{dataset_id}/status until it reports \"ready\", or create the dataset with processing_mode \"passthrough\" to train on the uploaded file directly.\\', \\'code\\': \\'TRAINING_DATASET_NOT_PREPARED\\', \\'details\\': {\\'dataset_status\\': \\'launching\\'}}')"
+}

@@ -1,0 +1,23 @@
+{
+  "total_rows": 50000,
+  "splits": {
+    "train": 42500,
+    "val": 5000,
+    "test": 2500
+  },
+  "counts_by_action": {
+    "HOLD_COLD_STORE": 14395,
+    "POOL_TRUCK": 12458,
+    "SELL_NOW": 21978,
+    "DIVERT_LOCAL": 1169
+  },
+  "counts_by_lang": {
+    "en": 16680,
+    "hi": 16677,
+    "mr": 16643
+  },
+  "rows_with_chilling_guard_triggered": 30040,
+  "q10_benchmark_tomato_36c_12h_pct": 34.0,
+  "q10_benchmark_tomato_12c_12h_pct": 7.57,
+  "seed": 2026
+}

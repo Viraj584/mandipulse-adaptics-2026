@@ -1,0 +1,65 @@
+{
+  "goal": "Complete the remaining Adaptics 2026 Grand Finals tasks: (1) build the 50,000-row physics-verified + 12-dialect Adaption Labs Forge/Blueprint/Expand/AutoScientist dataset & training pipeline, (2) add unit tests for ElevenLabs & dataset integrity, and (3) run the final pre-pitch audit gate.",
+  "tasks": [
+    {
+      "id": "adaption-dataset-blueprint",
+      "agent": "hermes",
+      "tier": 1,
+      "kind": "spec",
+      "mode": "write",
+      "file_scope": [
+        "adaption/README.md",
+        "adaption/blueprint_rules.json",
+        "adaption/seed_dataset.jsonl"
+      ],
+      "prompt": "Read docs/02-adaptive-ai-strategy.md, docs/03-spoilage-routing-math.md, and app/src/data/corridorData.ts. Create: (1) adaption/blueprint_rules.json defining strict Adaption Labs Blueprint behavioral & safety constraints (never promise fixed auction prices, always output confidence ranges, block chilling-unsafe cold storage <10C tomato / <13C banana / <12C mango, express farmer quantities in crates/quintals, preserve DPDP 2023 PII stripping); (2) adaption/seed_dataset.jsonl with 60 gold-standard multilingual instruction/response JSONL rows across Marathi, Hindi, English, Hinglish, Gujarati, Kannada, and Telugu covering vernacular voice parsing, NRV routing explanations, chilling-injury warnings, FPO shared-truck pooling, and e-NWR loan explanations; (3) adaption/README.md documenting the Adaption credit workflow across Forge, Blueprint, Expand, and AutoScientist."
+    },
+    {
+      "id": "adaption-pipeline-scripts",
+      "agent": "opencode",
+      "tier": 2,
+      "kind": "implement",
+      "mode": "write",
+      "depends_on": [
+        "adaption-dataset-blueprint"
+      ],
+      "file_scope": [
+        "adaption/generate_corridor_dataset.py",
+        "adaption/run_adaption_forge_expand.py",
+        "adaption/run_autoscientist.py",
+        "adaption/eval_benchmark.py"
+      ],
+      "prompt": "Build the Python dataset & Adaption Labs training pipeline under adaption/: (1) adaption/generate_corridor_dataset.py — fast deterministic zero-external-dep script that generates 50,000 physics-verified JSONL training rows (train/val/test split in adaption/out/) combining exact Q10 spoilage math, NRV mandi arbitrage across 5 Maharashtra mandis x 3 hubs x 5 crops x 4 maturities x weather shocks x cold-store chilling guards x shared-truck pools, plus Marathi/Hindi/English vernacular voice-to-JSON intent examples; (2) adaption/run_adaption_forge_expand.py — Adaption Labs Python SDK script reading ADAPTION_API_KEY from env (supporting --dry-run and --pilot 500 flags) to upload seed + generated datasets, apply adaption/blueprint_rules.json, and trigger Expand across 12 Indian languages; (3) adaption/run_autoscientist.py — launches an AutoScientist fine-tuning + eval job with credit safety guardrails (supports --dry-run); (4) adaption/eval_benchmark.py — verifies 100% chilling-guard safety, Q10 benchmark accuracy (~34.0% at 36C 12h), JSON intent parse accuracy, and 0 guaranteed-price violations."
+    },
+    {
+      "id": "finals-tests-and-docs",
+      "agent": "kilo",
+      "tier": 2,
+      "kind": "tests",
+      "mode": "write",
+      "depends_on": [
+        "adaption-pipeline-scripts"
+      ],
+      "file_scope": [
+        "app/src/lib/elevenLabsAgent.test.ts",
+        "adaption/test_dataset_integrity.py"
+      ],
+      "prompt": "Write deterministic unit tests: (1) app/src/lib/elevenLabsAgent.test.ts (Vitest) validating pitch beats coverage, client tool dispatch mapping, Agent ID sanitization, and offline TTS fallback in app/src/lib/elevenLabsAgent.ts and app/src/data/pitchKnowledgeBase.ts; (2) adaption/test_dataset_integrity.py (unittest) generating a 500-row sample via adaption/generate_corridor_dataset.py and asserting 100% chilling-safety compliance, valid JSONL schema, Q10 benchmark accuracy (~34.0% at 36C 12h), and zero PII leakage. Run npm --prefix app run test and python3 -m unittest adaption/test_dataset_integrity.py."
+    },
+    {
+      "id": "finals-audit-gate",
+      "agent": "cursor",
+      "tier": 0,
+      "kind": "audit",
+      "mode": "read",
+      "depends_on": [
+        "finals-tests-and-docs"
+      ],
+      "file_scope": [
+        "app/",
+        "adaption/"
+      ],
+      "prompt": "Run full pre-pitch verification gate: npm --prefix app run typecheck, npm --prefix app run test, npm --prefix app run build, python3 -m unittest adaption/test_dataset_integrity.py, and UI-Forge anti-slop review against DESIGN.md. Verify zero hardcoded secrets/API keys, graceful offline Wi-Fi resilience for both Open-Meteo and ElevenLabs, and summarize readiness for the Grand Finals pitch."
+    }
+  ]
+}
