@@ -1,10 +1,12 @@
 export type Lang = 'en' | 'hi' | 'mr';
 
-export type CropId = 'tomato' | 'onion' | 'banana' | 'spinach' | 'mango';
+export type CropId = 'tomato' | 'onion' | 'banana' | 'spinach' | 'mango' | 'grapes' | 'potato' | 'okra';
 
 export type MaturityStage = 0 | 1 | 2 | 3;
 
-export type OriginHubId = 'nashik' | 'lasalgaon' | 'satara';
+export type RegionId = 'maharashtra' | 'karnataka' | 'madhya-pradesh' | 'gujarat';
+
+export type OriginHubId = 'nashik' | 'lasalgaon' | 'satara' | 'kolar' | 'indore' | 'anand';
 
 export type ActionType = 'SELL_NOW' | 'POOL_TRUCK' | 'HOLD_COLD_STORE' | 'DIVERT_LOCAL';
 
@@ -16,6 +18,11 @@ export interface CropSpec {
   tRefC: number;
   chillingMinC: number;
   optimalStoreC: number;
+  optimalRhMin: number;
+  optimalRhMax: number;
+  humiditySensitivity: 'high-dry' | 'high-wet' | 'balanced';
+  idealTransportEnv: Record<Lang, string>;
+  regularTransportSpoilage: Record<Lang, string>;
   idealShelfDays: number;
   crateWeightKg: number;
   basePricePerKg: number;
@@ -23,6 +30,7 @@ export interface CropSpec {
 }
 
 export interface MandiRecord {
+  region: RegionId;
   id: string;
   name: string;
   names: Record<Lang, string>;
@@ -37,9 +45,12 @@ export interface MandiRecord {
 }
 
 export interface ColdStoreRecord {
+  region: RegionId;
   id: string;
   name: string;
+  names: Record<Lang, string>;
   district: string;
+  districtNames: Record<Lang, string>;
   distanceKm: number;
   chamberTempC: number;
   chamberType: 'multi-commodity' | 'potato-chiller' | 'controlled-atmosphere';
@@ -51,8 +62,13 @@ export interface ColdStoreRecord {
 }
 
 export interface TruckPoolRecord {
+  region: RegionId;
   id: string;
   fpoName: string;
+  fpoNames: Record<Lang, string>;
+  targetMandiNames: Record<Lang, string>;
+  departureLabels: Record<Lang, string>;
+  vehicleLabels: Record<Lang, string>;
   originHub: OriginHubId;
   targetMandiId: string;
   targetMandiName: string;
@@ -117,6 +133,7 @@ export interface ColdStoreEvaluation {
   store: ColdStoreRecord;
   isChillingSafe: boolean;
   chillingWarning: string | null;
+  chillingWarnings: Record<Lang, string> | null;
   holdHours: number;
   holdSpoilageFraction: number;
   storageCostInr: number;

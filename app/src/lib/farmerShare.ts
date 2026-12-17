@@ -23,12 +23,12 @@ export function buildFarmerPlanMessage(
   if (lang === 'hi') {
     const action = {
       SELL_NOW: `${mandi} में अभी बेचें।`,
-      POOL_TRUCK: `साझा ट्रक से ${mandi} भेजें।`,
-      HOLD_COLD_STORE: `${store?.store.name ?? 'कोल्ड स्टोर'} में ${hours} घंटे रखें।`,
+      POOL_TRUCK: `साझा गाड़ी से ${mandi} भेजें।`,
+      HOLD_COLD_STORE: `${store?.store.names.hi ?? 'शीतगृह'} में ${hours} घंटे रखें।`,
       DIVERT_LOCAL: `पास में जल्दी बेचें। ${mandi} का अनुमान नीचे है।`,
     }[rec.action];
     return [
-      `${name}, ${kg} किलो (${approx}${crates} क्रेट)।`,
+      `${name}, ${kg} किलो (${approx}${crates} ${crates === 1 ? 'पेटी' : 'पेटियाँ'})।`,
       action,
       `अनुमानित शुद्ध कमाई ₹${net}।`,
       `गर्मी से नुकसान ${loss}%।`,
@@ -38,12 +38,12 @@ export function buildFarmerPlanMessage(
   if (lang === 'mr') {
     const action = {
       SELL_NOW: `${mandi} येथे आजच विका.`,
-      POOL_TRUCK: `सामायिक ट्रकने ${mandi} येथे पाठवा.`,
-      HOLD_COLD_STORE: `${store?.store.name ?? 'कोल्ड स्टोअर'} येथे ${hours} तास ठेवा.`,
+      POOL_TRUCK: `सामायिक गाडीने ${mandi} येथे पाठवा.`,
+      HOLD_COLD_STORE: `${store?.store.names.mr ?? 'शीतगृह'} येथे ${hours} तास ठेवा.`,
       DIVERT_LOCAL: `जवळच लगेच विका. ${mandi} येथील अंदाज खाली दिला आहे.`,
     }[rec.action];
     return [
-      `${name}, ${kg} किलो (${approx}${crates} क्रेट).`,
+      `${name}, ${kg} किलो (${approx}${crates} ${crates === 1 ? 'पेटी' : 'पेट्या'}).`,
       action,
       `अंदाजे निव्वळ रक्कम ₹${net}.`,
       `उष्णतेमुळे नुकसान ${loss}%.`,

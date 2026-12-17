@@ -1,7 +1,8 @@
 import {
   COLD_STORES,
   CROPS,
-  INITIAL_TRUCK_POOLS,
+  getPoolsForHub,
+  ORIGIN_HUBS,
   MANDIS,
 } from '../data/corridorData';
 import type {
@@ -17,6 +18,8 @@ import type {
   SettlementReceipt,
   SpoilagePoint,
 } from '../types/mandipulse';
+
+export { getPoolsForHub };
 
 export const WEATHER_SHOCK_PRICE_LIFT = 0.14;
 export const ENWR_LTV_RATIO = 0.7;
@@ -41,6 +44,15 @@ function round2(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
+// Model extra moisture loss below the handling band and rot above it.
+// A 15-point shortfall for a balanced crop preserves the tomato calibration (1.075).
+function humidityFactor(spec: CropSpec, humidityPct: number): number {
+  const dry = Math.max(0, spec.optimalRhMin - humidityPct);
+  const wet = Math.max(0, humidityPct - spec.optimalRhMax);
+  return 1 + dry * (spec.humiditySensitivity === 'high-dry' ? 0.01 : 0.005)
+    + wet * (spec.humiditySensitivity === 'high-wet' ? 0.01 : 0.005);
+}
+
 function computeDecayRatePerDay(
   spec: CropSpec,
   maturity: MaturityStage,
@@ -48,7 +60,7 @@ function computeDecayRatePerDay(
   humidityPct: number,
 ): number {
   const fMaturity = 1 + 0.5 * maturity;
-  const gRh = 1 + 0.3 * Math.max(0, (humidityPct - 60) / 40);
+  const gRh = humidityFactor(spec, humidityPct);
   const tAccel = Math.pow(spec.q10, (tempC - spec.tRefC) / 10);
   return spec.lambda0PerDay * fMaturity * tAccel * gRh;
 }
@@ -162,14 +174,15 @@ export function evaluateDecision(input: HarvestLotInput): DecisionRecommendation
 
   const effectiveTempC = input.usePreCooling ? spec.optimalStoreC : ambientTempC;
 
-  const mandiResults: MandiNRVResult[] = MANDIS.map((mandi) => {
+  const region = ORIGIN_HUBS[input.originHub].region;
+  const pools = getPoolsForHub(input.originHub);
+  const regionalMandis = MANDIS.filter(mandi => mandi.region === region);
+  const mandiResults: MandiNRVResult[] = regionalMandis.map((mandi) => {
     const distanceKm = mandi.distanceKm[input.originHub];
     const transitHours = mandi.transitHours[input.originHub];
     const totalExposureHours = round2(waitHours + transitHours);
 
-    const matchedPool = INITIAL_TRUCK_POOLS.find(
-      (pool) => pool.originHub === input.originHub && pool.targetMandiId === mandi.id,
-    );
+    const matchedPool = pools.find(pool => pool.targetMandiId === mandi.id);
 
     const truckCount = Math.max(1, Math.ceil(qtyKg / 2500));
     const soloTransportCostInr = matchedPool
@@ -178,10 +191,10 @@ export function evaluateDecision(input: HarvestLotInput): DecisionRecommendation
 
     const rawPooledCost = matchedPool
       ? Math.round(matchedPool.pooledCostPerKg * qtyKg)
-      : Math.round((0.45 + distanceKm * 0.0068) * qtyKg);
+      : soloTransportCostInr;
 
-    const canBeatSolo = rawPooledCost < soloTransportCostInr;
-    const isPooled = Boolean(input.useSharedTruckPool && canBeatSolo);
+    const isPooled = Boolean(input.useSharedTruckPool && matchedPool &&
+      qtyKg <= matchedPool.capacityKg - matchedPool.bookedKg && rawPooledCost < soloTransportCostInr);
     const transportCostInr = isPooled ? rawPooledCost : soloTransportCostInr;
     const transportSavedInr = Math.max(0, soloTransportCostInr - transportCostInr);
 
@@ -248,11 +261,14 @@ export function evaluateDecision(input: HarvestLotInput): DecisionRecommendation
   const storedBaseValueInr = spec.basePricePerKg * qtyKg;
   const priceLiftFactor = input.weatherShockExpected ? 1 + WEATHER_SHOCK_PRICE_LIFT : 1;
 
-  const coldStoreEvaluations: ColdStoreEvaluation[] = COLD_STORES.map((store) => {
+  const regionalStores = COLD_STORES.filter(store => store.region === region);
+  const coldStoreEvaluations: ColdStoreEvaluation[] = regionalStores.map((store) => {
     const isChillingSafe = store.chamberTempC >= spec.chillingMinC;
-    const chillingWarning = isChillingSafe
-      ? null
-      : `Chilling injury risk: ${store.chamberTempC}°C chamber is below ${spec.names.en} safe minimum (${spec.chillingMinC}°C).`;
+    const chillingWarnings = isChillingSafe ? null : {
+      en: `Chilling injury risk: ${store.chamberTempC}°C chamber is below ${spec.names.en} safe minimum (${spec.chillingMinC}°C).`,
+      hi: `अत्यधिक ठंड से फसल खराब हो सकती है। कमरे का तापमान ${store.chamberTempC}°से. है। ${spec.names.hi} के लिए कम से कम ${spec.chillingMinC}°से. चाहिए।`,
+      mr: `अतिथंडीमुळे पीक खराब होऊ शकते. खोलीचे तापमान ${store.chamberTempC}°से. आहे. ${spec.names.mr} सुरक्षित ठेवण्यासाठी किमान ${spec.chillingMinC}°से. हवे.`,
+    };
 
     const baseHoldSpoilage = computeSpoilageFraction(
       spec,
@@ -291,7 +307,8 @@ export function evaluateDecision(input: HarvestLotInput): DecisionRecommendation
     return {
       store,
       isChillingSafe,
-      chillingWarning,
+      chillingWarnings,
+      chillingWarning: chillingWarnings?.en ?? null,
       holdHours,
       holdSpoilageFraction,
       storageCostInr,
@@ -405,7 +422,7 @@ export function evaluateDecision(input: HarvestLotInput): DecisionRecommendation
   });
 
   const fMaturity = 1 + 0.5 * input.maturity;
-  const gRh = 1 + 0.3 * Math.max(0, (humidityPct - 60) / 40);
+  const gRh = humidityFactor(spec, humidityPct);
   const tAccelAmbient = Math.pow(spec.q10, (ambientTempC - spec.tRefC) / 10);
   const tAccelCooled = Math.pow(spec.q10, (spec.optimalStoreC - spec.tRefC) / 10);
 

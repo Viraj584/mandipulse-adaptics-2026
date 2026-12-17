@@ -7,7 +7,7 @@ import {
   MANDIS,
   ORIGIN_HUBS,
 } from '../data/corridorData';
-import type { CropId, HarvestLotInput } from '../types/mandipulse';
+import type { CropId, HarvestLotInput, OriginHubId } from '../types/mandipulse';
 import {
   ENWR_ANNUAL_INTEREST_RATE,
   ENWR_LTV_RATIO,
@@ -44,14 +44,95 @@ const BASE_TOMATO_INPUT: HarvestLotInput = {
   holdHours: 48,
 };
 
+const PAN_INDIA_CROP_IDS: CropId[] = [
+  'tomato',
+  'onion',
+  'banana',
+  'spinach',
+  'mango',
+  'grapes',
+  'potato',
+  'okra',
+];
+
+const PAN_INDIA_HUB_IDS: OriginHubId[] = [
+  'nashik',
+  'lasalgaon',
+  'satara',
+  'kolar',
+  'indore',
+  'anand',
+];
+
+const DEVAANAGARI_PATTERN = /[\u0900-\u097F]/u;
+
 describe('corridorData integrity', () => {
-  it('defines all 5 crops, 3 origin hubs, 5 mandis, 4 cold stores, 4 pools, and 5 settlements', () => {
-    expect(Object.keys(CROPS)).toHaveLength(5);
-    expect(Object.keys(ORIGIN_HUBS)).toHaveLength(3);
-    expect(MANDIS).toHaveLength(5);
-    expect(COLD_STORES).toHaveLength(4);
-    expect(INITIAL_TRUCK_POOLS).toHaveLength(4);
+  it('defines all 8 crops, 6 origin hubs, 17 mandis, 13 cold stores, 10 pools, and 5 settlements', () => {
+    expect(Object.keys(CROPS).sort()).toEqual([...PAN_INDIA_CROP_IDS].sort());
+    expect(Object.keys(ORIGIN_HUBS).sort()).toEqual([...PAN_INDIA_HUB_IDS].sort());
+    expect(MANDIS).toHaveLength(17);
+    expect(COLD_STORES).toHaveLength(13);
+    expect(INITIAL_TRUCK_POOLS).toHaveLength(10);
     expect(INITIAL_SETTLEMENTS).toHaveLength(5);
+  });
+
+  it('provides EN, HI, and MR names plus complete transport guidance for every crop', () => {
+    for (const cropId of PAN_INDIA_CROP_IDS) {
+      const crop = CROPS[cropId];
+      expect(crop.id).toBe(cropId);
+      expect(crop.names.en.trim()).not.toBe('');
+      expect(crop.names.hi.trim()).not.toBe('');
+      expect(crop.names.mr.trim()).not.toBe('');
+      expect(crop.names.hi).toMatch(DEVAANAGARI_PATTERN);
+      expect(crop.names.mr).toMatch(DEVAANAGARI_PATTERN);
+
+      for (const localizedText of [crop.idealTransportEnv, crop.regularTransportSpoilage]) {
+        expect(Object.keys(localizedText).sort()).toEqual(['en', 'hi', 'mr']);
+        expect(localizedText.en.trim()).not.toBe('');
+        expect(localizedText.hi.trim()).not.toBe('');
+        expect(localizedText.mr.trim()).not.toBe('');
+        expect(localizedText.hi).toMatch(DEVAANAGARI_PATTERN);
+        expect(localizedText.mr).toMatch(DEVAANAGARI_PATTERN);
+      }
+
+      expect(Number.isFinite(crop.optimalRhMin)).toBe(true);
+      expect(Number.isFinite(crop.optimalRhMax)).toBe(true);
+      expect(crop.optimalRhMin).toBeGreaterThanOrEqual(0);
+      expect(crop.optimalRhMax).toBeLessThanOrEqual(100);
+      expect(crop.optimalRhMin).toBeLessThanOrEqual(crop.optimalRhMax);
+    }
+  });
+});
+
+describe('Pan-India regional routing', () => {
+  it('evaluates only region-specific mandis and cold stores for all six hubs', () => {
+    for (const hubId of PAN_INDIA_HUB_IDS) {
+      const hub = ORIGIN_HUBS[hubId];
+      const expectedMandiIds = MANDIS
+        .filter((mandi) => mandi.region === hub.region)
+        .map((mandi) => mandi.id)
+        .sort();
+      const expectedStoreIds = COLD_STORES
+        .filter((store) => store.region === hub.region)
+        .map((store) => store.id)
+        .sort();
+
+      expect(expectedMandiIds.length).toBeGreaterThan(0);
+      expect(expectedStoreIds.length).toBeGreaterThan(0);
+
+      const recommendation = evaluateDecision({ ...BASE_TOMATO_INPUT, originHub: hubId });
+      expect(recommendation.allMandis.map((result) => result.mandi.id).sort()).toEqual(
+        expectedMandiIds,
+      );
+      expect(
+        recommendation.coldStoreEvaluations.map((evaluation) => evaluation.store.id).sort(),
+      ).toEqual(expectedStoreIds);
+      expect(
+        recommendation.coldStoreEvaluations.every(
+          (evaluation) => evaluation.store.region === hub.region,
+        ),
+      ).toBe(true);
+    }
   });
 });
 
@@ -82,50 +163,86 @@ describe('Q10 spoilage physics benchmark', () => {
 });
 
 describe('chilling injury guard & WDRA e-NWR pledge loan', () => {
-  it('flags the 2C potato-chiller for tomato, banana, and mango while allowing onion and spinach', () => {
-    const chillingSensitive: CropId[] = ['tomato', 'banana', 'mango'];
-    for (const cropId of chillingSensitive) {
-      const rec = evaluateDecision({ ...BASE_TOMATO_INPUT, cropId });
-      const potatoChiller = rec.coldStoreEvaluations.find(
-        (ev) => ev.store.chamberType === 'potato-chiller',
-      );
-      expect(potatoChiller).toBeDefined();
-      expect(potatoChiller?.isChillingSafe).toBe(false);
-      expect(potatoChiller?.chillingWarning).toMatch(/chilling injury/i);
-      expect(potatoChiller?.enwrLoanEligibleInr).toBe(0);
-    }
+  it('flags every 2C chiller for tomato, banana, mango, potato, and okra with Devanagari warnings', () => {
+    const chillingSensitive: Array<{ cropId: CropId; minimumC: number }> = [
+      { cropId: 'tomato', minimumC: 10 },
+      { cropId: 'banana', minimumC: 13 },
+      { cropId: 'mango', minimumC: 12 },
+      { cropId: 'potato', minimumC: 4 },
+      { cropId: 'okra', minimumC: 7 },
+    ];
 
-    const coldTolerant: CropId[] = ['onion', 'spinach'];
-    for (const cropId of coldTolerant) {
-      const rec = evaluateDecision({ ...BASE_TOMATO_INPUT, cropId });
-      const potatoChiller = rec.coldStoreEvaluations.find(
-        (ev) => ev.store.chamberType === 'potato-chiller',
-      );
-      expect(potatoChiller?.isChillingSafe).toBe(true);
-      expect(potatoChiller?.chillingWarning).toBeNull();
+    for (const hubId of PAN_INDIA_HUB_IDS) {
+      for (const { cropId, minimumC } of chillingSensitive) {
+        expect(CROPS[cropId].chillingMinC).toBe(minimumC);
+        const rec = evaluateDecision({ ...BASE_TOMATO_INPUT, cropId, originHub: hubId });
+        const twoDegreeChillers = rec.coldStoreEvaluations.filter(
+          (evaluation) => evaluation.store.chamberTempC === 2,
+        );
+
+        expect(twoDegreeChillers.length).toBeGreaterThan(0);
+        for (const evaluation of twoDegreeChillers) {
+          expect(evaluation.store.chamberTempC).toBeLessThan(minimumC);
+          expect(evaluation.isChillingSafe).toBe(false);
+          expect(evaluation.chillingWarning).toMatch(/chilling injury/i);
+          expect(evaluation.chillingWarnings).not.toBeNull();
+          expect(evaluation.chillingWarnings?.hi).toMatch(DEVAANAGARI_PATTERN);
+          expect(evaluation.chillingWarnings?.mr).toMatch(DEVAANAGARI_PATTERN);
+          expect(evaluation.chillingWarnings?.hi).not.toMatch(/[A-Za-z]/);
+          expect(evaluation.chillingWarnings?.mr).not.toMatch(/[A-Za-z]/);
+          expect(evaluation.enwrLoanEligibleInr).toBe(0);
+        }
+      }
     }
   });
 
-  it('computes WDRA e-NWR loan as 70% of stored value at 7% p.a. only for WDRA chilling-safe stores', () => {
-    const rec = evaluateDecision(BASE_TOMATO_INPUT);
-    const storedValueInr = CROPS.tomato.basePricePerKg * BASE_TOMATO_INPUT.qtyKg;
-    const expectedLoan = Math.round(storedValueInr * ENWR_LTV_RATIO);
-    const expectedMonthlyInterest = Math.round((expectedLoan * ENWR_ANNUAL_INTEREST_RATE) / 12);
+  it('allows 2C chillers for onion, spinach, and grapes', () => {
+    const coldTolerant: CropId[] = ['onion', 'spinach', 'grapes'];
 
-    const wdraSafeStores = rec.coldStoreEvaluations.filter(
-      (ev) => ev.store.wdraRegistered && ev.isChillingSafe,
-    );
-    expect(wdraSafeStores.length).toBeGreaterThan(0);
-    for (const ev of wdraSafeStores) {
-      expect(ev.enwrLoanEligibleInr).toBe(expectedLoan);
-      expect(ev.enwrMonthlyInterestInr).toBe(expectedMonthlyInterest);
+    for (const hubId of PAN_INDIA_HUB_IDS) {
+      for (const cropId of coldTolerant) {
+        const rec = evaluateDecision({ ...BASE_TOMATO_INPUT, cropId, originHub: hubId });
+        const twoDegreeChillers = rec.coldStoreEvaluations.filter(
+          (evaluation) => evaluation.store.chamberTempC === 2,
+        );
+
+        expect(twoDegreeChillers.length).toBeGreaterThan(0);
+        for (const evaluation of twoDegreeChillers) {
+          expect(evaluation.isChillingSafe).toBe(true);
+          expect(evaluation.chillingWarning).toBeNull();
+          expect(evaluation.chillingWarnings).toBeNull();
+        }
+      }
     }
+  });
 
-    const nonWdraStores = rec.coldStoreEvaluations.filter((ev) => !ev.store.wdraRegistered);
-    expect(nonWdraStores.length).toBeGreaterThan(0);
-    for (const ev of nonWdraStores) {
-      expect(ev.enwrLoanEligibleInr).toBe(0);
-      expect(ev.enwrMonthlyInterestInr).toBe(0);
+  it('computes WDRA e-NWR loans at 70% LTV for every chilling-safe registered store', () => {
+    expect(ENWR_LTV_RATIO).toBe(0.7);
+    expect(ENWR_ANNUAL_INTEREST_RATE).toBe(0.07);
+
+    for (const hubId of PAN_INDIA_HUB_IDS) {
+      const rec = evaluateDecision({ ...BASE_TOMATO_INPUT, originHub: hubId });
+      const storedValueInr = CROPS.tomato.basePricePerKg * BASE_TOMATO_INPUT.qtyKg;
+      const expectedLoan = Math.round(storedValueInr * 0.7);
+      const expectedMonthlyInterest = Math.round((expectedLoan * 0.07) / 12);
+
+      const wdraSafeStores = rec.coldStoreEvaluations.filter(
+        (evaluation) => evaluation.store.wdraRegistered && evaluation.isChillingSafe,
+      );
+      expect(wdraSafeStores.length).toBeGreaterThan(0);
+      for (const evaluation of wdraSafeStores) {
+        expect(evaluation.enwrLoanEligibleInr).toBe(expectedLoan);
+        expect(evaluation.enwrMonthlyInterestInr).toBe(expectedMonthlyInterest);
+      }
+
+      const ineligibleStores = rec.coldStoreEvaluations.filter(
+        (evaluation) => !evaluation.store.wdraRegistered || !evaluation.isChillingSafe,
+      );
+      expect(ineligibleStores.length).toBeGreaterThan(0);
+      for (const evaluation of ineligibleStores) {
+        expect(evaluation.enwrLoanEligibleInr).toBe(0);
+        expect(evaluation.enwrMonthlyInterestInr).toBe(0);
+      }
     }
   });
 });
@@ -151,6 +268,33 @@ describe('NRV arbitrage, shared-truck pooling, weather shock, spoilage curve, an
     expect(vashiPooled!.transportSavedInr).toBeGreaterThan(2000);
     expect(vashiPooled!.transportCostInr).toBeLessThan(vashiSolo!.transportCostInr);
     expect(vashiPooled!.netRealizableValueInr).toBeGreaterThan(vashiSolo!.netRealizableValueInr);
+  });
+
+  it('offers a lower-cost pooled route from every Pan-India hub', () => {
+    for (const hubId of PAN_INDIA_HUB_IDS) {
+      const pooledRec = evaluateDecision({
+        ...BASE_TOMATO_INPUT,
+        originHub: hubId,
+        useSharedTruckPool: true,
+      });
+      const soloRec = evaluateDecision({
+        ...BASE_TOMATO_INPUT,
+        originHub: hubId,
+        useSharedTruckPool: false,
+      });
+      const pooledRoutes = pooledRec.allMandis.filter((result) => result.isPooled);
+
+      expect(pooledRoutes.length).toBeGreaterThan(0);
+      for (const pooledRoute of pooledRoutes) {
+        const soloRoute = soloRec.allMandis.find(
+          (result) => result.mandi.id === pooledRoute.mandi.id,
+        );
+        expect(soloRoute).toBeDefined();
+        expect(pooledRoute.transportCostInr).toBeLessThan(pooledRoute.soloTransportCostInr);
+        expect(pooledRoute.transportSavedInr).toBeGreaterThan(0);
+        expect(pooledRoute.transportCostInr).toBeLessThan(soloRoute!.transportCostInr);
+      }
+    }
   });
 
   it('implements exact NRV equation with riskPenalty = 0.5 * cv * P_hat * Q', () => {

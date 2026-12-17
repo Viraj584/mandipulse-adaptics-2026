@@ -18,8 +18,8 @@ import { PoolAndColdStoreTab } from './components/PoolAndColdStoreTab';
 import {
   CROPS,
   INITIAL_SETTLEMENTS,
-  INITIAL_TRUCK_POOLS,
   ORIGIN_HUBS,
+  getPoolsForHub,
 } from './data/corridorData';
 import { t } from './lib/i18n';
 import { computeAdaptionMetrics, evaluateDecision } from './lib/physicsEngine';
@@ -101,7 +101,7 @@ export function App() {
     setBooking({
       bookingId: `MP-${Date.now().toString().slice(-5)}`,
       type: result.isPooled ? 'truck-pool' : 'direct-mandi',
-      title: `${result.mandi.names[lang]} (${result.isPooled ? 'Shared FPO Truck' : 'Direct Dispatch'})`,
+      title: `${result.mandi.names[lang]} (${result.isPooled ? t(lang, 'sharedTruckTag') : t(lang, 'directSaleTag')})`,
       subtitle: `${input.qtyKg} kg ${CROPS[input.cropId].names[lang]} · Est. Net ₹${Math.round(result.netRealizableValueInr).toLocaleString('en-IN')}`,
       otp: generateOtp(),
       qtyKg: input.qtyKg,
@@ -120,8 +120,8 @@ export function App() {
     setBooking({
       bookingId: `POOL-${Date.now().toString().slice(-4)}`,
       type: 'truck-pool',
-      title: `${pool.fpoName} → ${pool.targetMandiName}`,
-      subtitle: `${pool.departureLabel} · ${pool.cabinTempC}°C · Shared Freight ₹${Math.round(pool.pooledCostPerKg * input.qtyKg).toLocaleString('en-IN')}`,
+      title: `${pool.fpoNames[lang]} → ${pool.targetMandiNames[lang]}`,
+      subtitle: `${pool.departureLabels[lang]} · ${pool.cabinTempC}°C · Shared Freight ₹${Math.round(pool.pooledCostPerKg * input.qtyKg).toLocaleString('en-IN')}`,
       otp: generateOtp(),
       qtyKg: input.qtyKg,
       estimatedNetInr: Math.round(recommendation.bestNetValueInr),
@@ -137,7 +137,7 @@ export function App() {
     setBooking({
       bookingId: `COLD-${Date.now().toString().slice(-4)}`,
       type: 'cold-store',
-      title: `${evalItem.store.name} (${evalItem.store.chamberTempC}°C)`,
+      title: `${evalItem.store.names[lang]} (${evalItem.store.chamberTempC}°C)`,
       subtitle: `Hold ${evalItem.holdHours}h · Storage ₹${Math.round(evalItem.storageCostInr).toLocaleString('en-IN')}${
         evalItem.enwrLoanEligibleInr > 0
           ? ` · e-NWR Credit ₹${Math.round(evalItem.enwrLoanEligibleInr).toLocaleString('en-IN')}`
@@ -335,7 +335,7 @@ export function App() {
               lang={lang}
               input={input}
               onUpdateInput={handleUpdateInput}
-              pools={INITIAL_TRUCK_POOLS}
+              pools={getPoolsForHub(input.originHub)}
               joinedPoolIds={joinedPoolIds}
               onJoinPool={handleJoinPool}
               coldStores={recommendation.coldStoreEvaluations}

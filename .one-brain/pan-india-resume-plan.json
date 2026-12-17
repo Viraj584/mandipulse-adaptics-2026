@@ -1,0 +1,48 @@
+{
+  "goal": "Complete Pan-India 8-crop + 100% native Hindi/Marathi UI localization (zero English jargon in HI/MR, dynamic crop optimal cooling temp, Crop Transport & Spoilage Environment Guide, 6 Pan-India cities across 4 states, Adaption Grade C->A telemetry, and full Vitest verification).",
+  "tasks": [
+    {
+      "id": "ui-compare-and-pools-localized",
+      "agent": "agy",
+      "tier": 0,
+      "kind": "ui",
+      "ui_forge": true,
+      "mode": "write",
+      "file_scope": [
+        "app/src/components/CompareMandisTab.tsx",
+        "app/src/components/PoolAndColdStoreTab.tsx",
+        "app/src/components/BookingModal.tsx"
+      ],
+      "prompt": "Read DESIGN.md, app/src/components/CompareMandisTab.tsx, app/src/components/PoolAndColdStoreTab.tsx, app/src/components/BookingModal.tsx, app/src/lib/i18n.ts, app/src/data/corridorData.ts, and app/src/types/mandipulse.ts. Honor SW-146 Field Daylight + Night Mandi dark mode and >=48px touch targets. Eliminate EVERY hardcoded English string when lang is 'hi' or 'mr': (1) In CompareMandisTab.tsx: import CROPS from '../data/corridorData'; get const crop = CROPS[input.cropId]; replace hardcoded '12°C' everywhere with dynamic `${crop.optimalStoreC}°C` (in the Pre-Cooled toggle `${t(lang, 'togglePreCool')} (${crop.optimalStoreC}°C)` and chart legend `${t(lang, 'openTruckLabel')} (${input.ambientTempC}°C)` vs `${t(lang, 'preCooledLabel')} (${crop.optimalStoreC}°C)` and Recharts tooltips); ADD a crisp, scannable 'Crop Transport & Storage Needs' card right above the Q10 chart displaying crop.names[lang], optimal temp (`${crop.optimalStoreC}°C`), safe cold floor (`>=${crop.chillingMinC}°C`), ideal humidity (`${crop.optimalRhMin}–${crop.optimalRhMax}% RH`), crop.idealTransportEnv[lang], and crop.regularTransportSpoilage[lang]; localize EVERY string in the ranked mandi rows (mandi.names[lang], bestNetBadge, distance/hours/transitLabel/dailyArrivalsUnit, lossLabel, savedLabel, perKgNetLabel, dispatchHere). (2) In PoolAndColdStoreTab.tsx: render every truck pool card using localized pool.fpoNames[lang], pool.targetMandiNames[lang], pool.departureLabels[lang], pool.vehicleLabels[lang], and i18n keys (toDestinationPrefix, neighborFarmersLabel, soloTempoLabel, sharedCostLabel, saveAmountLabel, joinPool, poolJoined); render every cold store card using store.names[lang], store.districtNames[lang], ev.chillingWarnings?.[lang] ?? ev.chillingWarning, freeSpaceLabel, cratesUnitLabel, holdHoursPrefix, holdNetDeltaLabel, blockedUnsafeTemp, instantCreditPrefix/Suffix, perMonthShort, safeForCrop, unsafeChilling, reserveCold, coldReserved, enwrLoanLabel — ZERO English leakage in Hindi or Marathi! (3) In BookingModal.tsx: use localized i18n keys (bookingConfirmed, showOtpNote, bookingIdLabel, gateOtpLabel, quantityLabel, estimatedNetLabel, loggedAtLabel, confirmCloseLabel, close) so ZERO English leaks in Hindi/Marathi."
+    },
+    {
+      "id": "ui-home-and-app-pan-india",
+      "agent": "opencode",
+      "tier": 2,
+      "kind": "implement",
+      "mode": "write",
+      "file_scope": [
+        "app/src/components/FarmerHomeTab.tsx",
+        "app/src/components/FarmerVoiceHelper.tsx",
+        "app/src/components/AdaptionAITab.tsx",
+        "app/src/App.tsx"
+      ],
+      "prompt": "Read app/src/components/FarmerHomeTab.tsx, app/src/components/FarmerVoiceHelper.tsx, app/src/components/AdaptionAITab.tsx, app/src/App.tsx, app/src/data/corridorData.ts, and app/src/lib/i18n.ts. (1) In FarmerHomeTab.tsx: expand CROP_ORDER to all 8 crops (['tomato','onion','banana','spinach','mango','grapes','potato','okra']) in a clean responsive grid (`grid-cols-2 sm:grid-cols-4`); expand HUB_ORDER to all 6 Indian hubs (['nashik','lasalgaon','satara','kolar','indore','anand']) displaying `${ORIGIN_HUBS[hid].names[lang]} (${ORIGIN_HUBS[hid].stateNames[lang]})`; in the Pre-Cooled profit booster button show `${t(lang, 'togglePreCool')} (${crop.optimalStoreC}°C)` dynamically instead of hardcoded 12C. (2) In App.tsx: import getPoolsForHub from './data/corridorData' (check exact export name in corridorData.ts or filter INITIAL_TRUCK_POOLS by ORIGIN_HUBS[input.originHub].region) and pass region-matched pools to PoolAndColdStoreTab; localize booking confirmation titles/subtitles cleanly in `lang` using `t(lang, 'sharedTruckTag')`, `t(lang, 'directSaleTag')`, `pool.fpoNames[lang]`, `pool.targetMandiNames[lang]`, `pool.departureLabels[lang]`, and `evalItem.store.names[lang]` (zero English words in HI/MR!). (3) In FarmerVoiceHelper.tsx: expand VALID_CROPS to all 8 crops and VALID_HUBS to all 6 Indian cities so ElevenLabs live navigation works across all 4 states & 8 crops. (4) In AdaptionAITab.tsx: show the real Adaption Labs Grade C -> A (7.0 -> 9.1, +30.0% Adaptive Data gain & +52.9% AutoScientist gain) inside the collapsed FPO/Technical drawer."
+    },
+    {
+      "id": "verify-pan-india-suite",
+      "agent": "kilo",
+      "tier": 2,
+      "kind": "tests",
+      "mode": "write",
+      "depends_on": [
+        "ui-compare-and-pools-localized",
+        "ui-home-and-app-pan-india"
+      ],
+      "file_scope": [
+        "app/src/lib/physicsEngine.test.ts"
+      ],
+      "prompt": "Read app/src/lib/physicsEngine.test.ts, app/src/data/corridorData.ts, and app/src/lib/physicsEngine.ts. Update app/src/lib/physicsEngine.test.ts so all existing tests pass with the expanded 8-crop, 6-hub Pan-India data AND add assertions verifying: (1) all 8 crops have EN/HI/MR names, idealTransportEnv, regularTransportSpoilage, optimalRhMin/Max; (2) all 6 hubs (nashik, lasalgaon, satara, kolar, indore, anand) evaluate region-specific mandis & cold stores; (3) Nashik tomato 36C 12h semiripe 70% RH spoilage remains ~34.0% (0.33-0.35) vs 12C ~7.6% (0.07-0.085); (4) chilling guard flags 2C chillers for tomato, banana, mango, potato (<4C), and okra (<7C), and produces Devanagari hi/mr chillingWarnings; (5) shared-truck pool beats solo transport cost and e-NWR loan is 70% LTV for WDRA safe stores. Run npm --prefix app run typecheck && npm --prefix app run test && npm --prefix app run build and verify 0 errors."
+    }
+  ]
+}

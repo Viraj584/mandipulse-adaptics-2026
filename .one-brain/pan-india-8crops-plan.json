@@ -1,0 +1,86 @@
+{
+  "goal": "Upgrade MandiPulse to Pan-India scale with 8 perishable Indian crops (each with exact transport temperature/humidity environment & regular-transport spoilage biology), 6 major Indian agricultural cities across 4 states (Nashik, Lasalgaon, Satara in Maharashtra; Kolar in Karnataka; Indore in Madhya Pradesh; Anand in Gujarat), real Adaption Labs Grade C->A (+30% Adaptive Data / +52.9% AutoScientist) insights, and 100% native Hindi & Marathi localization with zero English jargon leakage (no raw 'FPO', 'Dispatch', 'Reefer', or 'Chilling injury risk' in HI/MR).",
+  "tasks": [
+    {
+      "id": "pan-india-8crop-engine",
+      "agent": "codex",
+      "tier": 0,
+      "kind": "architecture",
+      "mode": "write",
+      "file_scope": [
+        "app/src/types/mandipulse.ts",
+        "app/src/data/corridorData.ts",
+        "app/src/lib/physicsEngine.ts",
+        "app/src/lib/weatherService.ts",
+        "app/src/lib/voiceAndSms.ts",
+        "app/src/lib/farmerShare.ts"
+      ],
+      "prompt": "Read app/src/types/mandipulse.ts, app/src/data/corridorData.ts, app/src/lib/physicsEngine.ts, app/src/lib/weatherService.ts, app/src/lib/voiceAndSms.ts, and app/src/lib/farmerShare.ts. Upgrade the core data & physics layer with zero breaking changes to existing exports: (1) Expand CropId to 8 crops: 'tomato' | 'onion' | 'banana' | 'spinach' | 'mango' | 'grapes' | 'potato' | 'okra'. On CropSpec add: optimalRhMin: number; optimalRhMax: number; idealTransportEnv: Record<Lang, string>; regularTransportSpoilage: Record<Lang, string>; humiditySensitivity: 'high-dry' | 'high-wet' | 'balanced'. Calibrate all 8 crops with authentic ICAR/FAO values (keep tomato lambda0=0.085 q10=2.0 tRefC=10 chillingMinC=10 optimalStoreC=12 basePricePerKg=25; onion 0.025/1.8/0/2/22; banana 0.15/2.4/13/14/34; spinach 0.20/2.2/1/2/28; mango 0.11/2.1/12/13/68; grapes lambda0=0.095 q10=2.1 tRefC=10 chillingMinC=0 optimalStoreC=1 idealShelfDays=18 crateWeightKg=10 basePricePerKg=72 diversionThreshold=0.72 optimalRhMin=90 optimalRhMax=95; potato lambda0=0.018 q10=1.7 tRefC=10 chillingMinC=4 optimalStoreC=7 idealShelfDays=60 crateWeightKg=50 basePricePerKg=18 diversionThreshold=0.90 optimalRhMin=85 optimalRhMax=90; okra lambda0=0.18 q10=2.3 tRefC=10 chillingMinC=7 optimalStoreC=9 idealShelfDays=6 crateWeightKg=12 basePricePerKg=38 diversionThreshold=0.72 optimalRhMin=90 optimalRhMax=95). Provide clear, plain-language EN/HI/MR idealTransportEnv and regularTransportSpoilage explaining exact temp/RH needs and what goes wrong in regular open tempo transport. Keep tomato 36C 70% RH 12h semiripe spoilage strictly ~34.0% (0.33-0.35) and 12C ~7.6% (0.07-0.085). (2) Expand OriginHubId to 6 Pan-India cities across 4 states (add RegionId = 'maharashtra' | 'karnataka' | 'madhya-pradesh' | 'gujarat'): 'nashik', 'lasalgaon', 'satara' (maharashtra), 'kolar' (karnataka, lat 13.1367 lon 78.1292, defaultTempC 35, RH 68), 'indore' (madhya-pradesh, lat 22.7196 lon 75.8577, defaultTempC 37, RH 58), 'anand' (gujarat, lat 22.5645 lon 72.9289, defaultTempC 38, RH 64). Include localized stateNames and districtNames in EN/HI/MR on OriginHubSpec. (3) Add region field to MandiRecord, ColdStoreRecord, and TruckPoolRecord, plus localized names/labels in EN/HI/MR: ColdStoreRecord gets names: Record<Lang, string>, districtNames: Record<Lang, string>; TruckPoolRecord gets fpoNames: Record<Lang, string>, targetMandiNames: Record<Lang, string>, departureLabels: Record<Lang, string>, vehicleLabels: Record<Lang, string>; ColdStoreEvaluation gets chillingWarnings: Record<Lang, string> | null (with natural, jargon-free Hindi like 'अत्यधिक ठंड से फसल खराब होने का खतरा: 2°C कमरा टमाटर के सुरक्षित तापमान (10°C) से कम है।' and natural Marathi like 'अतिथंडीमुळे पीक खराब होण्याचा धोका: 2°C खोली टोमॅटोच्या सुरक्षित तापमानापेक्षा (10°C) खूप थंड आहे.'). Include 5 Maharashtra mandis + 4 Karnataka mandis (Kolar APMC, Bengaluru KR Market, Hosur Mandi, Chennai Koyambedu) + 4 MP mandis (Indore Devi Ahilya Mandi, Ujjain APMC, Dewas Mandi, Bhopal Karond APMC) + 4 Gujarat mandis (Anand APMC, Vadodara APMC, Ahmedabad Jamalpur APMC, Surat APMC), with matching regional cold stores (each region having a 2C potato chiller + 10C-13C safe WDRA chambers) and matching regional shared-truck pools (using plain farmer-group names in HI/MR instead of 'FPO'!). (4) In evaluateDecision(), filter MANDIS and COLD_STORES to the selected originHub's region (and export getPoolsForHub(hubId)). Update weatherService.ts, voiceAndSms.ts, and farmerShare.ts to support all 8 crops and all 6 hubs cleanly with zero English jargon in HI/MR."
+    },
+    {
+      "id": "localize-i18n-catalog",
+      "agent": "ollama-opencode",
+      "tier": 2,
+      "kind": "implement",
+      "mode": "write",
+      "depends_on": [
+        "pan-india-8crop-engine"
+      ],
+      "file_scope": [
+        "app/src/lib/i18n.ts"
+      ],
+      "prompt": "Read app/src/lib/i18n.ts and app/src/types/mandipulse.ts. Ensure 100% native, plain-farmer English, Hindi (हिंदी), and Marathi (मराठी) translations with ZERO confusing English jargon ('FPO', 'Dispatch', 'Reefer', 'Chilling injury') in Hindi or Marathi (use 'किसान समूह' / 'शेतकरी गट' for FPO, 'गाड़ी भेजें' / 'माल पाठवा' for Dispatch, 'ठंडी गाड़ी' / 'थंड गाडी' for Reefer). Add all missing keys needed by CompareMandisTab, PoolAndColdStoreTab, FarmerHomeTab, and BookingModal: cropEnvTitle, idealEnvLabel, openTruckRiskLabel, safeTempFloorLabel, idealRhLabel, bestNetBadge, totalTimeUnit, transitLabel, savedLabel, perKgNetLabel, neighborFarmersLabel, soloTempoLabel, sharedCostLabel, saveAmountLabel, freeSpaceLabel, cratesUnitLabel, holdWindowLabel, holdHoursPrefix, holdNetDeltaLabel, blockedUnsafeTemp, instantCreditPrefix, perMonthShort, toDestinationPrefix, bookingIdLabel, gateOtpLabel, quantityLabel, estimatedNetLabel, loggedAtLabel, confirmCloseLabel, and update togglePreCool/togglePool/ctaBookBest/poolsTitle/poolsSub/coldTitle/coldSub/showOtpNote so Hindi and Marathi are 100% natural farmer language. Keep all existing keys backward-compatible."
+    },
+    {
+      "id": "ui-compare-and-pools-localized",
+      "agent": "agy",
+      "tier": 0,
+      "kind": "ui",
+      "ui_forge": true,
+      "mode": "write",
+      "depends_on": [
+        "pan-india-8crop-engine",
+        "localize-i18n-catalog"
+      ],
+      "file_scope": [
+        "app/src/components/CompareMandisTab.tsx",
+        "app/src/components/PoolAndColdStoreTab.tsx",
+        "app/src/components/BookingModal.tsx"
+      ],
+      "prompt": "Read DESIGN.md, app/src/components/CompareMandisTab.tsx, app/src/components/PoolAndColdStoreTab.tsx, app/src/components/BookingModal.tsx, app/src/lib/i18n.ts, and app/src/data/corridorData.ts. Honor SW-146 Field Daylight + Night Mandi dark mode and >=48px touch targets. Eliminate EVERY hardcoded English string when lang is 'hi' or 'mr': (1) In CompareMandisTab.tsx: replace hardcoded '12°C' everywhere with dynamic `${crop.optimalStoreC}°C` (both in the Pre-Cooled toggle and chart legend/tooltip); add a crisp, scannable 'Crop Transport & Spoilage Environment Guide' card right above the Q10 chart displaying the selected crop's optimal transport temp (`${crop.optimalStoreC}°C`), safe cold floor (`>=${crop.chillingMinC}°C`), ideal humidity (`${crop.optimalRhMin}–${crop.optimalRhMax}% RH`), ideal transport environment (`crop.idealTransportEnv[lang]`), and how regular open transport spoils this crop (`crop.regularTransportSpoilage[lang]`); localize EVERY text element inside the ranked mandi table (mandi.names[lang], BEST NET badge, transit/km/hours, Heat Loss, Saved ₹, per-kg net, button label). (2) In PoolAndColdStoreTab.tsx: render every truck pool card using localized pool.fpoNames[lang], pool.targetMandiNames[lang], pool.departureLabels[lang], pool.vehicleLabels[lang], and i18n keys for neighbor farmers, Solo Tempo, Your Shared Cost, Save ₹, and join button; render every cold store card using store.names[lang], store.districtNames[lang], ev.chillingWarnings?.[lang], Free Space, crates, Hold 24/48/72h, Hold Net Delta, Blocked — Unsafe Temperature, and WDRA e-NWR loan text — ZERO English leakage in Hindi or Marathi! (3) In BookingModal.tsx: ensure 100% localized EN/HI/MR labels with zero English jargon in Hindi/Marathi."
+    },
+    {
+      "id": "ui-home-and-app-pan-india",
+      "agent": "opencode",
+      "tier": 2,
+      "kind": "implement",
+      "mode": "write",
+      "depends_on": [
+        "pan-india-8crop-engine",
+        "localize-i18n-catalog"
+      ],
+      "file_scope": [
+        "app/src/components/FarmerHomeTab.tsx",
+        "app/src/components/FarmerVoiceHelper.tsx",
+        "app/src/components/AdaptionAITab.tsx",
+        "app/src/App.tsx"
+      ],
+      "prompt": "Read app/src/components/FarmerHomeTab.tsx, app/src/components/FarmerVoiceHelper.tsx, app/src/components/AdaptionAITab.tsx, app/src/App.tsx, and app/src/data/corridorData.ts. (1) In FarmerHomeTab.tsx: display all 8 crops ('tomato','onion','banana','spinach','mango','grapes','potato','okra') cleanly in a 2-col mobile / 4-col desktop grid; list all 6 Indian hubs ('nashik','lasalgaon','satara','kolar','indore','anand') with localized hub & state names (`ORIGIN_HUBS[hid].names[lang]` + `ORIGIN_HUBS[hid].stateNames[lang]`); show dynamic `Pre-Cooled (${crop.optimalStoreC}°C)` in the profit booster label instead of hardcoded 12C; ensure zero English leakage in HI/MR. (2) In App.tsx: pass region-filtered truck pools (`getPoolsForHub(input.originHub)`) to PoolAndColdStoreTab; localize booking confirmation modal title & subtitle cleanly in `lang` (zero English 'Shared FPO Truck' / 'Direct Dispatch' when HI/MR is active). (3) In FarmerVoiceHelper.tsx: expand VALID_CROPS to all 8 crops and VALID_HUBS to all 6 Indian cities so ElevenLabs live voice navigation works across Pan-India hubs & all 8 crops. (4) In AdaptionAITab.tsx: show the real Adaption Labs Grade C -> A (7.0 -> 9.1, +30.0% Adaptive Data gain & +52.9% AutoScientist gain) inside the collapsed FPO/Technical drawer."
+    },
+    {
+      "id": "verify-pan-india-suite",
+      "agent": "kilo",
+      "tier": 2,
+      "kind": "tests",
+      "mode": "write",
+      "depends_on": [
+        "ui-compare-and-pools-localized",
+        "ui-home-and-app-pan-india"
+      ],
+      "file_scope": [
+        "app/src/lib/physicsEngine.test.ts"
+      ],
+      "prompt": "Update app/src/lib/physicsEngine.test.ts to verify: (1) all 8 crops exist with EN/HI/MR names, idealTransportEnv, regularTransportSpoilage, optimalRhMin/Max; (2) all 6 Indian hubs across 4 states (Nashik, Lasalgaon, Satara, Kolar, Indore, Anand) evaluate region-specific mandis, cold stores, and truck pools; (3) verified Nashik tomato 36C 12h semiripe 70% RH spoilage remains ~34.0% (0.33-0.35) vs 12C ~7.6% (0.07-0.085); (4) chilling injury guard flags 2C potato chillers for tomato, banana, mango, potato (<4C), and okra (<7C), and produces localized EN/HI/MR chillingWarnings with Devanagari text in hi/mr; (5) shared-truck pool beats solo cost and e-NWR is 70% LTV for WDRA safe stores. Run npm --prefix app run typecheck && npm --prefix app run test && npm --prefix app run build and ensure 0 errors."
+    }
+  ]
+}

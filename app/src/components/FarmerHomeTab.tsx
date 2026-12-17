@@ -45,8 +45,8 @@ interface FarmerHomeTabProps {
   onGoToTab: (tab: 'mandis' | 'pool' | 'ai') => void;
 }
 
-const CROP_ORDER: CropId[] = ['tomato', 'onion', 'banana', 'spinach', 'mango'];
-const HUB_ORDER: OriginHubId[] = ['nashik', 'lasalgaon', 'satara'];
+const CROP_ORDER: CropId[] = ['tomato', 'onion', 'banana', 'spinach', 'mango', 'grapes', 'potato', 'okra'];
+const HUB_ORDER: OriginHubId[] = ['nashik', 'lasalgaon', 'satara', 'kolar', 'indore', 'anand'];
 const QTY_PRESETS = [200, 500, 1000, 2000];
 
 const SAMPLE_CRATES: Array<{
@@ -346,7 +346,7 @@ export const FarmerHomeTab: React.FC<FarmerHomeTabProps> = ({
     {
       key: 'usePreCooling',
       active: input.usePreCooling,
-      title: t(lang, 'togglePreCool'),
+      title: `${t(lang, 'togglePreCool')} (${crop.optimalStoreC}°C)`,
       hint: t(lang, 'boostPreCool'),
       gainInr: boosterImpacts.preCool,
       Icon: Snowflake,
@@ -393,7 +393,7 @@ export const FarmerHomeTab: React.FC<FarmerHomeTabProps> = ({
             <span className="block text-sm font-semibold" style={{ color: 'var(--ink-primary)' }}>
               {t(lang, 'cropLabel')}
             </span>
-            <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+            <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {CROP_ORDER.map((cid) => {
                 const active = input.cropId === cid;
                 const spec = CROPS[cid];
@@ -453,7 +453,7 @@ export const FarmerHomeTab: React.FC<FarmerHomeTabProps> = ({
               >
                 {HUB_ORDER.map((hid) => (
                   <option key={hid} value={hid}>
-                    {ORIGIN_HUBS[hid].names[lang]} ({ORIGIN_HUBS[hid].district})
+                    {ORIGIN_HUBS[hid].names[lang]} ({ORIGIN_HUBS[hid].stateNames[lang]})
                   </option>
                 ))}
               </select>

@@ -170,8 +170,8 @@ const CONVAI_LOCALE: Record<
 
 const VALID_TABS: readonly TabId[] = ['harvest', 'mandis', 'pool', 'ai'];
 const VALID_LANGS: readonly Lang[] = ['en', 'hi', 'mr'];
-const VALID_CROPS: readonly CropId[] = ['tomato', 'onion', 'banana', 'spinach', 'mango'];
-const VALID_HUBS: readonly OriginHubId[] = ['nashik', 'lasalgaon', 'satara'];
+const VALID_CROPS: readonly CropId[] = ['tomato', 'onion', 'banana', 'spinach', 'mango', 'grapes', 'potato', 'okra'];
+const VALID_HUBS: readonly OriginHubId[] = ['nashik', 'lasalgaon', 'satara', 'kolar', 'indore', 'anand'];
 
 function resolveAgentId(): string {
   const metaEnv = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;

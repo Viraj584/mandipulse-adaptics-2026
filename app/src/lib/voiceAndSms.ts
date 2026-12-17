@@ -1,4 +1,4 @@
-import { CROPS } from '../data/corridorData';
+import { CROPS, ORIGIN_HUBS } from '../data/corridorData';
 import type {
   CropId,
   DecisionRecommendation,
@@ -115,6 +115,27 @@ export const VOICE_PRESETS: VoicePreset[] = [
       weatherShockExpected: false,
     },
   },
+  {
+    id: 'hi-kolar-grapes',
+    lang: 'hi',
+    label: 'कोलार से २० पेटी अंगूर',
+    transcript: 'कोलार में २० पेटी अंगूर हैं। कहाँ बेचूँ?',
+    patch: { cropId: 'grapes', qtyKg: 200, originHub: 'kolar' },
+  },
+  {
+    id: 'hi-indore-potato',
+    lang: 'hi',
+    label: 'इंदौर से ५ क्विंटल आलू',
+    transcript: 'इंदौर में ५ क्विंटल आलू हैं। किस मंडी में बेचूँ?',
+    patch: { cropId: 'potato', qtyKg: 500, originHub: 'indore' },
+  },
+  {
+    id: 'mr-anand-okra',
+    lang: 'mr',
+    label: 'आणंदहून १५० किलो भेंडी',
+    transcript: 'आणंदहून १५० किलो भेंडी कुठे पाठवू?',
+    patch: { cropId: 'okra', qtyKg: 150, originHub: 'anand' },
+  },
 ];
 
 const DEVANAGARI_DIGITS: Record<string, string> = {
@@ -126,59 +147,69 @@ function normalizeDigits(text: string): string {
   return text.replace(/[०-९]/g, (d) => DEVANAGARI_DIGITS[d] ?? d);
 }
 
-export function parseVoiceTranscript(raw: string): Partial<HarvestLotInput> & { matchedSummary: string } {
+export function parseVoiceTranscript(raw: string, lang?: Lang): Partial<HarvestLotInput> & { matchedSummary: string } {
   const norm = normalizeDigits(raw.toLowerCase());
+  let summaryLang = lang ?? 'en';
+  if (!lang && /[अ-ह]/.test(norm)) {
+    const isMarathi = /माझ|आहे|आणि|कुठे|हून|मध्ये|भेंडी|द्राक्ष|बटाट|केळी|कांद|आंब|टोमॅटो/.test(norm);
+    summaryLang = isMarathi ? 'mr' : 'hi';
+  }
   const patch: Partial<HarvestLotInput> = {};
   const parts: string[] = [];
 
   const cropRules: Array<[CropId, RegExp]> = [
     ['tomato', /tomato|टमाटर|टोमॅटो/],
     ['onion', /onion|प्याज|कांदा/],
-    ['banana', /banana|केल|केळी/],
+    ['banana', /banana|केला|केले|केलों|केळी|केळ्य/],
     ['spinach', /spinach|palak|leafy|पालक/],
-    ['mango', /mango|आम|आंबा/],
+    ['mango', /mango|(?<![\p{L}\p{M}])आम(?:ों)?(?![\p{L}\p{M}])|आंबा|आंबे/iu],
+    ['grapes', /grape|अंगूर|अंगुर|द्राक्ष/],
+    ['potato', /potato|आलू|आलु|बटाट/],
+    ['okra', /okra|lady.?s?\s*finger|bhindi|भिंडी|भिण्डी|भेंडी/],
   ];
   for (const [cid, re] of cropRules) {
     if (re.test(norm)) {
       patch.cropId = cid;
-      parts.push(CROPS[cid].names.en);
+      parts.push(CROPS[cid].names[summaryLang]);
       break;
     }
   }
 
   const hubRules: Array<[OriginHubId, RegExp]> = [
     ['lasalgaon', /lasalgaon|लासलगाव|लासलगांव/],
+    ['kolar', /kolar|कोलार/],
+    ['indore', /indore|इंदौर|इन्दौर|इंदूर/],
+    ['anand', /anand|आणंद|आनंद/],
     ['satara', /satara|सातारा|सतारा/],
     ['nashik', /nashik|नाशिक|नासिक/],
   ];
   for (const [hid, re] of hubRules) {
     if (re.test(norm)) {
       patch.originHub = hid;
-      parts.push(hid);
+      parts.push(ORIGIN_HUBS[hid].names[summaryLang]);
       break;
     }
   }
 
-  const crateMatch = norm.match(/(\d+)\s*(crate|crates|क्रेट)/);
-  const quintalMatch = norm.match(/(\d+)\s*(quintal|quintals|क्विंटल)/);
+  const crateMatch = norm.match(/(\d+)\s*(crates?|क्रेट|पेटी|पेटियाँ|पेट्या)/);
+  const quintalMatch = norm.match(/(\d+)\s*(quintals?|क्विंटल|क्विन्टल)/);
   const kgMatch = norm.match(/(\d+)\s*(kg|kilo|किलो)/);
   const crateWt = CROPS[patch.cropId ?? 'tomato'].crateWeightKg;
 
   if (crateMatch) {
     patch.qtyKg = Math.min(5000, Math.max(50, Number(crateMatch[1]) * crateWt));
-    parts.push(`${patch.qtyKg} kg`);
   } else if (quintalMatch) {
     patch.qtyKg = Math.min(5000, Math.max(50, Number(quintalMatch[1]) * 100));
-    parts.push(`${patch.qtyKg} kg`);
   } else if (kgMatch) {
     patch.qtyKg = Math.min(5000, Math.max(50, Number(kgMatch[1])));
-    parts.push(`${patch.qtyKg} kg`);
   }
+
+  if (patch.qtyKg !== undefined) parts.push(`${patch.qtyKg} ${summaryLang === 'en' ? 'kg' : 'किलो'}`);
 
   const maturityRules: Array<[MaturityStage, RegExp]> = [
     [3, /overripe|अधिक पका|अतिपिक|खराब|urgent/],
     [1, /semi|breaker|अधपक|अर्धपक्व/],
-    [0, /unripe|raw|firm|कच्चा|कडक/],
+    [0, /unripe|raw|firm|कच्च[ाेी]|कडक/],
     [2, /ripe|पके|पका|पिकले/],
   ];
   for (const [stage, re] of maturityRules) {
@@ -188,23 +219,25 @@ export function parseVoiceTranscript(raw: string): Partial<HarvestLotInput> & { 
     }
   }
 
-  const tempMatch = norm.match(/(\d{2})\s*(°|c|degree|डिग्री)/);
+  const tempMatch = norm.match(/(\d{2})\s*(°|c\b|degree|डिग्री|अंश)/);
   if (tempMatch) {
     const val = Number(tempMatch[1]);
     if (val >= 10 && val <= 48) {
       patch.ambientTempC = val;
-      parts.push(`${val}°C`);
+      parts.push(summaryLang === 'en' ? `${val}°C` : `${val}°से.`);
     }
   }
 
   if (/rain|storm|बारिश|पाऊस|अवकाळी/.test(norm)) {
     patch.weatherShockExpected = true;
-    parts.push('Rain shock ON');
+    parts.push({ en: 'Rain shock ON', hi: 'बारिश की आशंका', mr: 'पावसाची शक्यता' }[summaryLang]);
   }
 
   return {
     ...patch,
-    matchedSummary: parts.length > 0 ? `Parsed: ${parts.join(' · ')}` : 'Parsed general harvest query',
+    matchedSummary: parts.length
+      ? `${{ en: 'Parsed', hi: 'समझी गई जानकारी', mr: 'समजलेली माहिती' }[summaryLang]}: ${parts.join(' · ')}`
+      : { en: 'Parsed general harvest query', hi: 'फसल के बारे में सवाल', mr: 'पिकाबद्दल प्रश्न' }[summaryLang],
   };
 }
 
@@ -217,15 +250,22 @@ export function buildSpokenSummary(
   const cropName = CROPS[cropId].names[lang];
   const mandiName = rec.bestMandi.mandi.names[lang];
   const net = Math.round(rec.bestNetValueInr).toLocaleString('en-IN');
-  const loss = Math.round(rec.bestMandi.spoilageFraction * 100);
+  const hold = rec.action === 'HOLD_COLD_STORE' ? rec.bestSafeColdStore : null;
+  const loss = Math.round((hold?.holdSpoilageFraction ?? rec.bestMandi.spoilageFraction) * 100);
+
+  const advice = hold ? {
+    en: `Hold at ${hold.store.name} for ${hold.holdHours}h`,
+    hi: `${hold.store.names.hi} में ${hold.holdHours} घंटे रखें`,
+    mr: `${hold.store.names.mr} येथे ${hold.holdHours} तास ठेवा`,
+  }[lang] : actionLabel(lang, rec.action);
 
   if (lang === 'mr') {
-    return `${qtyKg} किलो ${cropName} साठी सल्ला: ${actionLabel('mr', rec.action)}. सर्वोत्तम मंडी ${mandiName}, निव्वळ नफा अंदाजे ${net} रुपये, उष्णतेमुळे नासाडी ${loss} टक्के.`;
+    return `${qtyKg} किलो ${cropName} साठी सल्ला: ${advice}. सर्वोत्तम बाजार ${mandiName}, निव्वळ नफा अंदाजे ${net} रुपये, उष्णतेमुळे नासाडी ${loss} टक्के.`;
   }
   if (lang === 'hi') {
-    return `${qtyKg} किलो ${cropName} के लिए सलाह: ${actionLabel('hi', rec.action)}। सबसे अच्छी मंडी ${mandiName}, अनुमानित शुद्ध कमाई ${net} रुपये और गर्मी से नुकसान ${loss} प्रतिशत है।`;
+    return `${qtyKg} किलो ${cropName} के लिए सलाह: ${advice}। सबसे अच्छी मंडी ${mandiName}, अनुमानित शुद्ध कमाई ${net} रुपये और गर्मी से नुकसान ${loss} प्रतिशत है।`;
   }
-  return `Recommendation for ${qtyKg} kg ${cropName}: ${actionLabel('en', rec.action)}. Top market ${mandiName} with estimated net return of ${net} rupees and ${loss} percent heat spoilage.`;
+  return `Recommendation for ${qtyKg} kg ${cropName}: ${advice}. Top market ${mandiName} with estimated net return of ${net} rupees and ${loss} percent heat spoilage.`;
 }
 
 export function speakRecommendation(text: string, lang: Lang): boolean {
@@ -259,16 +299,22 @@ export function buildLocalizedSms(
   const crop = CROPS[cropId].names[lang];
   const mandi = rec.bestMandi.mandi.names[lang];
   const net = Math.round(rec.bestNetValueInr);
-  const loss = Math.round(rec.bestMandi.spoilageFraction * 100);
-  const safeH = Math.round(rec.bestMandi.remainingSafeHours);
-
-  let msg: string;
-  if (lang === 'mr') {
-    msg = `MandiPulse: ${qtyKg}kg ${crop} -> ${mandi}. निव्वळ ₹${net} (नासाडी ${loss}%, सुरक्षित ${safeH}h). सल्ला: ${actionLabel('mr', rec.action)}`;
-  } else if (lang === 'hi') {
-    msg = `MandiPulse: ${qtyKg}kg ${crop} -> ${mandi}. शुद्ध ₹${net} (नुकसान ${loss}%, सुरक्षित ${safeH}h). सलाह: ${actionLabel('hi', rec.action)}`;
-  } else {
-    msg = rec.smsFallback160;
-  }
+  const hold = rec.action === 'HOLD_COLD_STORE' ? rec.bestSafeColdStore : null;
+  const loss = Math.round((hold?.holdSpoilageFraction ?? rec.bestMandi.spoilageFraction) * 100);
+  if (lang === 'en') return rec.smsFallback160;
+  const action = lang === 'hi' ? {
+    SELL_NOW: `${mandi} में अभी बेचें`,
+    POOL_TRUCK: `साझा गाड़ी से ${mandi} भेजें`,
+    HOLD_COLD_STORE: `${hold?.store.names.hi ?? 'शीतगृह'} में ${hold?.holdHours ?? 0} घंटे रखें`,
+    DIVERT_LOCAL: 'पास ही जल्दी बेचें',
+  } : {
+    SELL_NOW: `${mandi} येथे आजच विका`,
+    POOL_TRUCK: `सामायिक गाडीने ${mandi} येथे पाठवा`,
+    HOLD_COLD_STORE: `${hold?.store.names.mr ?? 'शीतगृह'} येथे ${hold?.holdHours ?? 0} तास ठेवा`,
+    DIVERT_LOCAL: 'जवळच लगेच विका',
+  };
+  const msg = lang === 'hi'
+    ? `${qtyKg} किलो ${crop}। ${action[rec.action]}। अनुमानित कमाई ₹${net}। नुकसान ${loss}%।`
+    : `${qtyKg} किलो ${crop}. ${action[rec.action]}. अंदाजे निव्वळ रक्कम ₹${net}. नासाडी ${loss}%.`;
   return msg.length <= 160 ? msg : `${msg.slice(0, 157)}...`;
 }

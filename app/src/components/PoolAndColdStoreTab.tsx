@@ -45,7 +45,7 @@ export const PoolAndColdStoreTab: React.FC<PoolAndColdStoreTabProps> = ({
 
   return (
     <div className="reveal-enter space-y-6">
-      {/* BLUE OCEAN #1 — FPO SHARED TRUCK POOLS */}
+      {/* BLUE OCEAN #1 — SHARED FARMER GROUP TRUCKS */}
       <section
         className="rounded-xl border p-5 sm:p-6"
         style={{ backgroundColor: 'var(--surface-1)', borderColor: 'var(--border-subtle)' }}
@@ -89,7 +89,7 @@ export const PoolAndColdStoreTab: React.FC<PoolAndColdStoreTabProps> = ({
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="font-display text-base font-bold" style={{ color: 'var(--ink-primary)' }}>
-                      {pool.fpoName}
+                      {pool.fpoNames[lang]}
                     </h3>
                     <span
                       className="font-mono-num rounded-md px-2 py-0.5 text-xs font-semibold"
@@ -102,12 +102,14 @@ export const PoolAndColdStoreTab: React.FC<PoolAndColdStoreTabProps> = ({
                         border: '1px solid var(--border-subtle)',
                       }}
                     >
-                      {pool.vehicleType === 'insulated-reefer' ? `Reefer ${pool.cabinTempC}°C` : `Covered ${pool.cabinTempC}°C`}
+                      {pool.vehicleLabels[lang]}
                     </span>
                   </div>
 
                   <p className="mt-1 text-sm font-medium" style={{ color: 'var(--ink-secondary)' }}>
-                    To <strong>{pool.targetMandiName}</strong> · {pool.departureLabel}
+                    {t(lang, 'toDestinationPrefix')}{' '}
+                    <strong style={{ color: 'var(--ink-primary)' }}>{pool.targetMandiNames[lang]}</strong> ·{' '}
+                    {pool.departureLabels[lang]}
                   </p>
 
                   {/* Fill bar */}
@@ -115,14 +117,14 @@ export const PoolAndColdStoreTab: React.FC<PoolAndColdStoreTabProps> = ({
                     <div className="flex items-center justify-between text-xs">
                       <span className="inline-flex items-center gap-1" style={{ color: 'var(--ink-secondary)' }}>
                         <Users className="h-3.5 w-3.5" />
-                        {pool.farmersJoined + (joined ? 1 : 0)} neighbor farmers
+                        {pool.farmersJoined + (joined ? 1 : 0)} {t(lang, 'neighborFarmersLabel')}
                       </span>
                       <span className="font-mono-num font-semibold" style={{ color: 'var(--ink-primary)' }}>
                         {effectiveBooked}/{pool.capacityKg} kg ({fillPct}%)
                       </span>
                     </div>
                     <div
-                      className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full"
+                      className="mt-1.5 h-2 w-full overflow-hidden rounded-full"
                       style={{ backgroundColor: 'var(--surface-1)' }}
                     >
                       <div
@@ -136,16 +138,22 @@ export const PoolAndColdStoreTab: React.FC<PoolAndColdStoreTabProps> = ({
                   </div>
 
                   <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-                    <div className="rounded-lg border p-2.5" style={{ backgroundColor: 'var(--surface-1)', borderColor: 'var(--border-subtle)' }}>
-                      <span style={{ color: 'var(--ink-secondary)' }}>Solo Tempo</span>
-                      <p className="font-mono-num mt-0.5 text-sm font-bold line-through" style={{ color: 'var(--ink-secondary)' }}>
+                    <div
+                      className="rounded-lg border p-2.5"
+                      style={{ backgroundColor: 'var(--surface-1)', borderColor: 'var(--border-subtle)' }}
+                    >
+                      <span style={{ color: 'var(--ink-secondary)' }}>{t(lang, 'soloTempoLabel')}</span>
+                      <p className="font-mono-num mt-0.5 text-sm font-semibold line-through" style={{ color: 'var(--ink-secondary)' }}>
                         ₹{pool.soloCostInr.toLocaleString('en-IN')}
                       </p>
                     </div>
-                    <div className="rounded-lg border p-2.5" style={{ backgroundColor: 'var(--surface-1)', borderColor: 'var(--border-subtle)' }}>
-                      <span style={{ color: 'var(--ink-secondary)' }}>Your Shared Cost</span>
+                    <div
+                      className="rounded-lg border p-2.5"
+                      style={{ backgroundColor: 'var(--surface-1)', borderColor: 'var(--border-subtle)' }}
+                    >
+                      <span style={{ color: 'var(--ink-secondary)' }}>{t(lang, 'sharedCostLabel')}</span>
                       <p className="font-mono-num mt-0.5 text-sm font-bold" style={{ color: 'var(--accent-primary)' }}>
-                        ₹{pooledLotCost.toLocaleString('en-IN')} (Save ₹{savedRs.toLocaleString('en-IN')})
+                        ₹{pooledLotCost.toLocaleString('en-IN')} ({t(lang, 'saveAmountLabel')} ₹{savedRs.toLocaleString('en-IN')})
                       </p>
                     </div>
                   </div>
@@ -153,13 +161,13 @@ export const PoolAndColdStoreTab: React.FC<PoolAndColdStoreTabProps> = ({
 
                 <button
                   type="button"
-                  disabled={!canFit || joined}
+                  disabled={!canFit}
                   onClick={() => onJoinPool(pool)}
-                  className="tactile-btn mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold disabled:opacity-70"
+                  className="tactile-btn mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold disabled:opacity-50"
                   style={{
                     backgroundColor: joined ? 'var(--surface-1)' : 'var(--accent-primary)',
-                    color: joined ? 'var(--accent-primary)' : 'var(--on-accent-primary)',
                     border: joined ? '1px solid var(--accent-primary)' : 'none',
+                    color: joined ? 'var(--accent-primary)' : 'var(--on-accent-primary)',
                   }}
                 >
                   {joined ? <CheckCircle2 className="h-4 w-4" /> : <Truck className="h-4 w-4" />}
@@ -171,12 +179,12 @@ export const PoolAndColdStoreTab: React.FC<PoolAndColdStoreTabProps> = ({
         </div>
       </section>
 
-      {/* BLUE OCEAN #2 — CHILLING-SAFE COLD STORAGE + WDRA e-NWR PLEDGE LOAN */}
+      {/* BLUE OCEAN #2 — CROP-SAFE COLD STORAGE + BANK PLEDGE LOAN */}
       <section
         className="rounded-xl border p-5 sm:p-6"
         style={{ backgroundColor: 'var(--surface-1)', borderColor: 'var(--border-subtle)' }}
       >
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
             <div
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
@@ -189,7 +197,7 @@ export const PoolAndColdStoreTab: React.FC<PoolAndColdStoreTabProps> = ({
                 {t(lang, 'coldTitle')}
               </h2>
               <p className="mt-0.5 text-sm" style={{ color: 'var(--ink-secondary)' }}>
-                {t(lang, 'coldSub')} ({crop.names[lang]} safe floor: ≥{crop.chillingMinC}°C)
+                {t(lang, 'coldSub')} ({crop.names[lang]} {t(lang, 'safeTempFloorLabel')}: ≥{crop.chillingMinC}°C)
               </p>
             </div>
           </div>
@@ -200,36 +208,35 @@ export const PoolAndColdStoreTab: React.FC<PoolAndColdStoreTabProps> = ({
                 key={hrs}
                 type="button"
                 onClick={() => onUpdateInput({ holdHours: hrs })}
-                className="tactile-btn font-mono-num min-h-11 rounded-lg border px-3 text-xs font-bold"
+                aria-pressed={input.holdHours === hrs}
+                className="tactile-btn font-mono-num min-h-10 rounded-lg border px-3 text-xs font-semibold"
                 style={{
                   backgroundColor: input.holdHours === hrs ? 'var(--accent-secondary)' : 'var(--surface-2)',
                   borderColor: input.holdHours === hrs ? 'var(--accent-secondary)' : 'var(--border-subtle)',
                   color: input.holdHours === hrs ? 'var(--on-accent-secondary)' : 'var(--ink-primary)',
                 }}
               >
-                Hold {hrs}h
+                {t(lang, 'holdHoursPrefix')} {hrs}h
               </button>
             ))}
           </div>
         </div>
 
         <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-          {coldStores.map((item) => {
-            const booked = bookedStoreIds.includes(item.store.id);
-            const cratesNeeded = Math.ceil(input.qtyKg / crop.crateWeightKg);
-            const hasSpace = item.store.freeCrates >= cratesNeeded;
-
+          {coldStores.map((ev) => {
+            const booked = bookedStoreIds.includes(ev.store.id);
+            const localizedWarning = ev.chillingWarnings?.[lang] ?? ev.chillingWarning;
             return (
               <div
-                key={item.store.id}
+                key={ev.store.id}
                 className="flex flex-col justify-between rounded-xl border p-4"
                 style={{
-                  backgroundColor: !item.isChillingSafe
+                  backgroundColor: !ev.isChillingSafe
                     ? 'var(--status-danger-soft)'
                     : booked
                       ? 'var(--accent-primary-soft)'
                       : 'var(--surface-2)',
-                  borderColor: !item.isChillingSafe
+                  borderColor: !ev.isChillingSafe
                     ? 'var(--status-danger)'
                     : booked
                       ? 'var(--accent-primary)'
@@ -240,69 +247,68 @@ export const PoolAndColdStoreTab: React.FC<PoolAndColdStoreTabProps> = ({
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <h3 className="font-display text-base font-bold" style={{ color: 'var(--ink-primary)' }}>
-                        {item.store.name}
+                        {ev.store.names[lang]}
                       </h3>
-                      <p className="font-mono-num text-xs" style={{ color: 'var(--ink-secondary)' }}>
-                        {item.store.distanceKm} km · {item.store.chamberTempC}°C chamber · ₹{item.store.tariffPerKgDay}/kg/day
+                      <p className="font-mono-num mt-0.5 text-xs" style={{ color: 'var(--ink-secondary)' }}>
+                        {ev.store.districtNames[lang]} · {ev.store.distanceKm} km · {ev.store.chamberTempC}°C · ₹{ev.store.tariffPerKgDay}/kg
                       </p>
                     </div>
-
                     <span
-                      className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-bold"
+                      className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-bold"
                       style={{
-                        backgroundColor: item.isChillingSafe
-                          ? 'var(--accent-primary)'
-                          : 'var(--status-danger)',
+                        backgroundColor: ev.isChillingSafe ? 'var(--accent-primary)' : 'var(--status-danger)',
                         color: '#ffffff',
                       }}
                     >
-                      {item.isChillingSafe ? (
+                      {ev.isChillingSafe ? (
                         <CheckCircle2 className="h-3.5 w-3.5" />
                       ) : (
                         <ShieldAlert className="h-3.5 w-3.5" />
                       )}
-                      {item.isChillingSafe ? t(lang, 'safeForCrop') : t(lang, 'unsafeChilling')}
+                      {ev.isChillingSafe ? t(lang, 'safeForCrop') : t(lang, 'unsafeChilling')}
                     </span>
                   </div>
 
-                  {!item.isChillingSafe && item.chillingWarning && (
+                  {localizedWarning && (
                     <p
-                      className="mt-2.5 rounded-lg border p-2.5 text-xs font-medium leading-relaxed"
+                      className="mt-3 rounded-lg border p-2.5 text-xs font-semibold leading-relaxed"
                       style={{
                         backgroundColor: 'var(--surface-1)',
                         borderColor: 'var(--status-danger)',
                         color: 'var(--status-danger)',
                       }}
                     >
-                      {item.chillingWarning}
+                      {localizedWarning}
                     </p>
                   )}
 
                   <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-                    <div className="rounded-lg border p-2.5" style={{ backgroundColor: 'var(--surface-1)', borderColor: 'var(--border-subtle)' }}>
-                      <span style={{ color: 'var(--ink-secondary)' }}>Free Space</span>
+                    <div
+                      className="rounded-lg border p-2.5"
+                      style={{ backgroundColor: 'var(--surface-1)', borderColor: 'var(--border-subtle)' }}
+                    >
+                      <span style={{ color: 'var(--ink-secondary)' }}>{t(lang, 'freeSpaceLabel')}</span>
                       <p className="font-mono-num mt-0.5 text-sm font-bold" style={{ color: 'var(--ink-primary)' }}>
-                        {item.store.freeCrates} / {item.store.totalCrates} crates
+                        {ev.store.freeCrates} / {ev.store.totalCrates} {t(lang, 'cratesUnitLabel')}
                       </p>
                     </div>
-                    <div className="rounded-lg border p-2.5" style={{ backgroundColor: 'var(--surface-1)', borderColor: 'var(--border-subtle)' }}>
-                      <span style={{ color: 'var(--ink-secondary)' }}>Hold {item.holdHours}h Net Δ</span>
+                    <div
+                      className="rounded-lg border p-2.5"
+                      style={{ backgroundColor: 'var(--surface-1)', borderColor: 'var(--border-subtle)' }}
+                    >
+                      <span style={{ color: 'var(--ink-secondary)' }}>
+                        {t(lang, 'holdNetDeltaLabel')} ({ev.holdHours}h)
+                      </span>
                       <p
                         className="font-mono-num mt-0.5 text-sm font-bold"
-                        style={{
-                          color:
-                            item.deltaVsBestSellNowInr >= 0
-                              ? 'var(--accent-primary)'
-                              : 'var(--ink-primary)',
-                        }}
+                        style={{ color: ev.deltaVsBestSellNowInr >= 0 ? 'var(--accent-primary)' : 'var(--ink-primary)' }}
                       >
-                        {item.deltaVsBestSellNowInr >= 0 ? '+' : ''}
-                        ₹{Math.round(item.deltaVsBestSellNowInr).toLocaleString('en-IN')}
+                        {ev.deltaVsBestSellNowInr >= 0 ? '+' : ''}₹{Math.round(ev.deltaVsBestSellNowInr).toLocaleString('en-IN')}
                       </p>
                     </div>
                   </div>
 
-                  {item.isChillingSafe && item.store.wdraRegistered && item.enwrLoanEligibleInr > 0 && (
+                  {ev.isChillingSafe && ev.enwrLoanEligibleInr > 0 && (
                     <div
                       className="mt-3 flex items-start gap-2 rounded-lg border p-2.5 text-xs"
                       style={{
@@ -316,7 +322,8 @@ export const PoolAndColdStoreTab: React.FC<PoolAndColdStoreTabProps> = ({
                           {t(lang, 'enwrLoanLabel')}
                         </span>
                         <p className="font-mono-num mt-0.5 font-bold" style={{ color: 'var(--accent-primary)' }}>
-                          Up to ₹{Math.round(item.enwrLoanEligibleInr).toLocaleString('en-IN')} instant credit (~₹{Math.round(item.enwrMonthlyInterestInr)}/mo)
+                          {t(lang, 'instantCreditPrefix')} ₹{Math.round(ev.enwrLoanEligibleInr).toLocaleString('en-IN')}{' '}
+                          {t(lang, 'instantCreditSuffix')} (~₹{Math.round(ev.enwrMonthlyInterestInr)}{t(lang, 'perMonthShort')})
                         </p>
                       </div>
                     </div>
@@ -325,28 +332,29 @@ export const PoolAndColdStoreTab: React.FC<PoolAndColdStoreTabProps> = ({
 
                 <button
                   type="button"
-                  disabled={!item.isChillingSafe || !hasSpace || booked}
-                  onClick={() => onBookColdStore(item)}
+                  disabled={!ev.isChillingSafe}
+                  onClick={() => onBookColdStore(ev)}
                   className="tactile-btn mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-55"
                   style={{
-                    backgroundColor: !item.isChillingSafe
+                    backgroundColor: !ev.isChillingSafe
                       ? 'var(--surface-1)'
                       : booked
                         ? 'var(--surface-1)'
                         : 'var(--accent-primary)',
-                    color: !item.isChillingSafe
+                    border: !ev.isChillingSafe
+                      ? '1px solid var(--status-danger)'
+                      : booked
+                        ? '1px solid var(--accent-primary)'
+                        : 'none',
+                    color: !ev.isChillingSafe
                       ? 'var(--status-danger)'
                       : booked
                         ? 'var(--accent-primary)'
                         : 'var(--on-accent-primary)',
-                    border:
-                      !item.isChillingSafe || booked
-                        ? '1px solid var(--border-strong)'
-                        : 'none',
                   }}
                 >
-                  {!item.isChillingSafe
-                    ? 'Blocked — Unsafe Temperature'
+                  {!ev.isChillingSafe
+                    ? t(lang, 'blockedUnsafeTemp')
                     : booked
                       ? t(lang, 'coldReserved')
                       : t(lang, 'reserveCold')}

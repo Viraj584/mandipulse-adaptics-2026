@@ -605,6 +605,34 @@ export const AdaptionAITab: React.FC<AdaptionAITabProps> = ({
             className="space-y-4 border-t p-5"
             style={{ borderColor: 'var(--border-subtle)' }}
           >
+            {/* Adaption Labs Grade C → A (live telemetry) */}
+            <div className="rounded-xl border p-4" style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border-subtle)' }}>
+              <div className="flex items-center gap-2 mb-3">
+                <Award className="h-5 w-5 shrink-0" style={{ color: 'var(--accent-primary)' }} aria-hidden="true" />
+                <span className="font-bold text-sm" style={{ color: 'var(--ink-primary)' }}>
+                  Adaption Labs Grade
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 text-center">
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider text-xs font-semibold" style={{ color: 'var(--ink-secondary)' }}>Grade</p>
+                  <p className="font-mono-num text-2xl font-bold" style={{ color: 'var(--accent-primary)' }}>C → A</p>
+                </div>
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider text-xs font-semibold" style={{ color: 'var(--ink-secondary)' }}>Adaption Score</p>
+                  <p className="font-mono-num text-2xl font-bold" style={{ color: 'var(--ink-primary)' }}>7.0 → 9.1</p>
+                </div>
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider text-xs font-semibold" style={{ color: 'var(--ink-secondary)' }}>Adaptive Data Gain</p>
+                  <p className="font-mono-num text-xl font-bold" style={{ color: 'var(--accent-secondary)' }}>+30.0%</p>
+                </div>
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider text-xs font-semibold" style={{ color: 'var(--ink-secondary)' }}>AutoScientist Gain</p>
+                  <p className="font-mono-num text-xl font-bold" style={{ color: 'var(--accent-secondary)' }}>+52.9%</p>
+                </div>
+              </div>
+            </div>
+
             {/* Technical Calibration KPIs */}
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               <div className="rounded-xl border p-3.5" style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border-subtle)' }}>

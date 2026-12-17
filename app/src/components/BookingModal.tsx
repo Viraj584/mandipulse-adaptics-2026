@@ -69,13 +69,13 @@ export const BookingModal: React.FC<BookingModalProps> = ({ lang, booking, onClo
           <div className="mt-4 flex items-center justify-between border-t pt-3" style={{ borderColor: 'var(--border-subtle)' }}>
             <div>
               <span className="text-xs" style={{ color: 'var(--ink-secondary)' }}>
-                Gate Verification OTP
+                {t(lang, 'gateOtpLabel')}
               </span>
               <p className="font-mono-num text-2xl font-bold tracking-widest" style={{ color: 'var(--accent-primary)' }}>
                 {booking.otp}
               </p>
               <span className="font-mono-num text-xs" style={{ color: 'var(--ink-secondary)' }}>
-                Ref: {booking.bookingId} · {booking.qtyKg} kg
+                {t(lang, 'bookingIdLabel')}: {booking.bookingId} · {booking.qtyKg} kg
               </span>
             </div>
             <div
