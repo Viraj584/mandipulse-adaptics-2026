@@ -1,18 +1,26 @@
 #!/usr/bin/env python3
 """Studio-quality 1920x1080 automated demo video generator for MandiPulse (Adaptics 2026 Finals).
 
-1. Generates 6 crisp voiceover narration clips (ElevenLabs API if ELEVENLABS_API_KEY is set,
-   otherwise Microsoft Neural Indian-English en-IN-PrabhatNeural via edge-tts).
+1. Generates 6 crisp voiceover narration clips:
+   - When ELEVENLABS_API_KEY (env or .env) is set: studio MP3s via the ElevenLabs REST API
+     (POST /v1/text-to-speech/{voice_id}, model_id='eleven_multilingual_v2'), auto-resolving
+     the Indian male voice 'Aman' via GET /v1/voices or ELEVENLABS_VOICE_ID.
+   - Otherwise: Microsoft Neural Indian-English en-IN-PrabhatNeural via edge-tts.
 2. Measures exact clip durations via ffprobe and stitches a loudness-normalized master track.
 3. Launches the local Vite production preview server and records a smooth 1920x1080 Chromium
    walkthrough with animated cursor glide, click ripple highlights, and SW-146 chapter titles
    synchronized to every narration beat.
 4. Muxes H.264 1080p video + AAC audio with faststart into video/MandiPulse_Grand_Finals_Demo_1080p.mp4
    and exports 4 keyframe PNGs for visual QA.
+
+CLI:
+  --force-tts   Regenerate all narration clips even if cached MP3s exist (use when switching
+                TTS provider, e.g. edge-tts -> ElevenLabs).
 """
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import json
 import os
@@ -24,7 +32,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-import edge_tts
+import requests
 from playwright.sync_api import Page, sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -33,7 +41,14 @@ VIDEO_DIR = ROOT / "video"
 WORK_DIR = VIDEO_DIR / "_build"
 FINAL_MP4 = VIDEO_DIR / "MandiPulse_Grand_Finals_Demo_1080p.mp4"
 
-VOICE_NAME = "en-IN-PrabhatNeural"
+ENV_FILE = ROOT / ".env"
+
+# --- ElevenLabs TTS configuration ---
+ELEVENLABS_API_BASE = "https://api.elevenlabs.io/v1"
+ELEVENLABS_TTS_MODEL = "eleven_multilingual_v2"
+ELEVENLABS_VOICE_NAME = "Aman"  # Indian male studio voice; auto-resolved via GET /v1/voices
+# Free fallback neural voice when ELEVENLABS_API_KEY is absent
+FALLBACK_VOICE_NAME = "en-IN-PrabhatNeural"
 VOICE_RATE = "+12%"
 PAUSE_BETWEEN_SHOTS_SEC = 0.45
 
@@ -50,11 +65,12 @@ SHOTS: list[dict[str, str]] = [
     },
     {
         "id": "shot2",
-        "chapter": "02 · Zero-Literacy Marathi Voice, Crate Photo Grader & 2G SMS",
+        "chapter": "02 · Zero-Literacy Marathi Voice, Crate Photo Grader & WhatsApp/SMS Share",
         "narration": (
             "MandiPulse needs zero farm hardware on Day 1. "
             "A farmer taps Marathi or Hindi, speaks their lot in crates or quintals, or snaps a crate photo for instant browser-based ripeness grading. "
-            "Even on weak rural 2G networks, they get one-tap audio readback and a copyable 160-character SMS dispatch slip."
+            "A transparent Where Every Rupee Goes breakdown shows exactly where each rupee goes, one-tap plus-rupees Profit Booster toggles improve the lot, "
+            "and the recommendation can be shared by WhatsApp or SMS deep-link — even on weak rural 2G networks."
         ),
     },
     {
@@ -117,15 +133,132 @@ def ffprobe_duration(path: Path) -> float:
     return float(res.stdout.strip())
 
 
-async def generate_narration_clips() -> list[dict[str, Any]]:
+def load_env_file() -> None:
+    """Load KEY=VALUE from ROOT/.env into os.environ without clobbering existing vars.
+
+    Dependency-free (no python-dotenv) so the ElevenLabs path works with just `requests`.
+    Existing environment variables always win over .env values.
+    """
+    if not ENV_FILE.exists():
+        return
+    try:
+        for raw in ENV_FILE.read_text(encoding="utf-8").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, _, value = line.partition("=")
+            key = key.strip()
+            value = value.strip().strip('"').strip("'")
+            if key and key not in os.environ:
+                os.environ[key] = value
+    except OSError:
+        pass
+
+
+def resolve_elevenlabs_voice(api_key: str) -> str:
+    """Resolve the Indian male 'Aman' voice id.
+
+    Honors ELEVENLABS_VOICE_ID if set, otherwise queries GET /v1/voices and picks
+    a voice named 'Aman' (exact match first, then substring match, then first available).
+    """
+    explicit = os.environ.get("ELEVENLABS_VOICE_ID", "").strip()
+    if explicit:
+        return explicit
+    try:
+        res = requests.get(
+            f"{ELEVENLABS_API_BASE}/voices",
+            headers={"xi-api-key": api_key, "Accept": "application/json"},
+            timeout=20,
+        )
+        res.raise_for_status()
+        voices = res.json().get("voices", [])
+        for voice in voices:
+            if (voice.get("name") or "").strip().lower() == ELEVENLABS_VOICE_NAME.lower():
+                return str(voice["voice_id"])
+        for voice in voices:
+            if ELEVENLABS_VOICE_NAME.lower() in (voice.get("name") or "").lower():
+                return str(voice["voice_id"])
+        if voices:
+            return str(voices[0]["voice_id"])
+    except Exception as exc:  # network/auth failure — surface a clear warning
+        print(f"[warn] Could not auto-resolve ElevenLabs voice '{ELEVENLABS_VOICE_NAME}': {exc}")
+    raise RuntimeError(
+        "Unable to resolve an ElevenLabs voice id; set ELEVENLABS_VOICE_ID or verify ELEVENLABS_API_KEY"
+    )
+
+
+def generate_elevenlabs_mp3(text: str, mp3_path: Path, voice_id: str, api_key: str) -> None:
+    """Generate one studio voiceover MP3 via the ElevenLabs text-to-speech REST API."""
+    res = requests.post(
+        f"{ELEVENLABS_API_BASE}/text-to-speech/{voice_id}",
+        headers={
+            "xi-api-key": api_key,
+            "Content-Type": "application/json",
+            "Accept": "audio/mpeg",
+        },
+        json={
+            "text": text,
+            "model_id": ELEVENLABS_TTS_MODEL,
+            "voice_settings": {"stability": 0.5, "similarity_boost": 0.75},
+        },
+        timeout=60,
+    )
+    res.raise_for_status()
+    mp3_path.write_bytes(res.content)
+
+
+def move_cursor_to(page: Page, locator: Any, pause_after: float = 0.5) -> None:
+    """Glide the demo cursor onto an element to highlight it (no click)."""
+    locator.scroll_into_view_if_needed()
+    box = locator.bounding_box()
+    if box:
+        cx = box["x"] + box["width"] / 2
+        cy = box["y"] + box["height"] / 2
+        page.evaluate(
+            """([x, y]) => {
+              const cur = document.getElementById('mp-demo-cursor');
+              if (cur) { cur.style.left = x + 'px'; cur.style.top = y + 'px'; }
+            }""",
+            [cx, cy],
+        )
+    if pause_after > 0:
+        time.sleep(pause_after)
+
+
+def generate_narration_clips(force_tts: bool = False) -> list[dict[str, Any]]:
     WORK_DIR.mkdir(parents=True, exist_ok=True)
+    load_env_file()
+    api_key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
+    use_elevenlabs = bool(api_key)
+    voice_id: str | None = None
+    if use_elevenlabs:
+        voice_id = resolve_elevenlabs_voice(api_key)
+        print(f"ElevenLabs TTS enabled (voice_id={voice_id}, model={ELEVENLABS_TTS_MODEL})")
+    else:
+        print("ELEVENLABS_API_KEY not set — falling back to edge-tts en-IN-PrabhatNeural")
+
     metadata: list[dict[str, Any]] = []
 
     for shot in SHOTS:
         mp3_path = WORK_DIR / f"{shot['id']}.mp3"
-        if not mp3_path.exists():
-            communicate = edge_tts.Communicate(shot["narration"], VOICE_NAME, rate=VOICE_RATE)
-            await communicate.save(str(mp3_path))
+        if mp3_path.exists() and not force_tts:
+            dur = ffprobe_duration(mp3_path)
+            metadata.append({**shot, "audio": str(mp3_path), "duration": dur})
+            print(f"Audio cached: {shot['id']}.mp3 ({dur:.2f}s)")
+            continue
+
+        if use_elevenlabs:
+            assert voice_id is not None
+            generate_elevenlabs_mp3(shot["narration"], mp3_path, voice_id, api_key)
+        else:
+            # Lazy import: edge-tts is only required for the free fallback path.
+            import edge_tts  # type: ignore
+
+            asyncio.run(
+                edge_tts.Communicate(shot["narration"], FALLBACK_VOICE_NAME, rate=VOICE_RATE).save(
+                    str(mp3_path)
+                )
+            )
         dur = ffprobe_duration(mp3_path)
         metadata.append({**shot, "audio": str(mp3_path), "duration": dur})
         print(f"Audio ready: {shot['id']}.mp3 ({dur:.2f}s)")
@@ -134,81 +267,51 @@ async def generate_narration_clips() -> list[dict[str, Any]]:
 
 
 def build_master_audio(shots_meta: list[dict[str, Any]]) -> tuple[Path, float]:
-    # Build silence pad and concat all shots with PAUSE_BETWEEN_SHOTS_SEC between them
-    silence_path = WORK_DIR / "pause.mp3"
+    """Normalize every shot MP3 to uniform 48kHz mono WAV, concat with clean silence, and encode AAC."""
+    lead_in = WORK_DIR / "lead_in.wav"
+    pause = WORK_DIR / "pause.wav"
+    for target, dur in ((lead_in, 0.60), (pause, PAUSE_BETWEEN_SHOTS_SEC)):
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono",
+                "-t", f"{dur:.2f}", "-c:a", "pcm_s16le", str(target),
+            ],
+            capture_output=True,
+            check=True,
+        )
+
+    concat_lines = [f"file '{lead_in.resolve()}'\n"]
+    for i, item in enumerate(shots_meta):
+        wav_path = WORK_DIR / f"{item['id']}.wav"
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-i", str(Path(item["audio"]).resolve()),
+                "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", str(wav_path),
+            ],
+            capture_output=True,
+            check=True,
+        )
+        concat_lines.append(f"file '{wav_path.resolve()}'\n")
+        if i < len(shots_meta) - 1:
+            concat_lines.append(f"file '{pause.resolve()}'\n")
+    concat_lines.append(f"file '{lead_in.resolve()}'\n")
+
+    concat_list = WORK_DIR / "wav_concat.txt"
+    concat_list.write_text("".join(concat_lines), encoding="utf-8")
+
+    master_m4a = WORK_DIR / "master_narration.m4a"
     subprocess.run(
         [
-            "ffmpeg",
-            "-y",
-            "-f",
-            "lavfi",
-            "-i",
-            "anullsrc=r=24000:cl=mono",
-            "-t",
-            f"{PAUSE_BETWEEN_SHOTS_SEC:.2f}",
-            "-q:a",
-            "2",
-            str(silence_path),
+            "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_list),
+            "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
+            "-c:a", "aac", "-b:a", "192k", "-ar", "48000", str(master_m4a),
         ],
         capture_output=True,
         check=True,
     )
-
-    lead_in = WORK_DIR / "lead_in.mp3"
-    subprocess.run(
-        [
-            "ffmpeg",
-            "-y",
-            "-f",
-            "lavfi",
-            "-i",
-            "anullsrc=r=24000:cl=mono",
-            "-t",
-            "0.60",
-            "-q:a",
-            "2",
-            str(lead_in),
-        ],
-        capture_output=True,
-        check=True,
-    )
-
-    concat_list = WORK_DIR / "audio_concat.txt"
-    lines = [f"file '{lead_in.resolve()}'\n"]
-    for idx, item in enumerate(shots_meta):
-        lines.append(f"file '{Path(item['audio']).resolve()}'\n")
-        if idx < len(shots_meta) - 1:
-            lines.append(f"file '{silence_path.resolve()}'\n")
-    lines.append(f"file '{lead_in.resolve()}'\n")
-    concat_list.write_text("".join(lines), encoding="utf-8")
-
-    master_wav = WORK_DIR / "master_narration.m4a"
-    subprocess.run(
-        [
-            "ffmpeg",
-            "-y",
-            "-f",
-            "concat",
-            "-safe",
-            "0",
-            "-i",
-            str(concat_list),
-            "-af",
-            "loudnorm=I=-16:TP=-1.5:LRA=11",
-            "-c:a",
-            "aac",
-            "-b:a",
-            "192k",
-            "-ar",
-            "48000",
-            str(master_wav),
-        ],
-        capture_output=True,
-        check=True,
-    )
-    total_dur = ffprobe_duration(master_wav)
-    print(f"Master narration ready: {master_wav} ({total_dur:.2f}s)")
-    return master_wav, total_dur
+    total_dur = ffprobe_duration(master_m4a)
+    print(f"Master narration ready: {master_m4a} ({total_dur:.2f}s)", flush=True)
+    return master_m4a, total_dur
 
 
 def find_free_port() -> int:
@@ -395,22 +498,45 @@ def record_walkthrough(shots_meta: list[dict[str, Any]], url: str) -> Path:
         t_cursor = t_end + PAUSE_BETWEEN_SHOTS_SEC
         wait_until(t_cursor)
 
-        # --- SHOT 2: Marathi switch, voice preset, crate photo, 2G SMS ---
+        # --- SHOT 2: Refined Farmer Home — Marathi/English, crate photo grade,
+        #             +Rs Profit Booster toggle, Rupee Breakdown, WhatsApp/SMS share ---
+        # NOTE: These locators target the refined Farmer Home (W1 i18n + W2 FarmerHomeTab).
+        # Keep them in sync with the accessible names once those are implemented;
+        # voice presets (नाशिक ५० क्रेट) and the Copy 2G SMS button are deleted.
         s2 = shots_meta[1]
         set_chapter(page, s2["chapter"])
         t_end = t_cursor + s2["duration"]
-        move_and_click(page, page.get_by_role("button", name="मराठी", exact=True), 0.7)
-        # Click Marathi Nashik tomato preset
-        move_and_click(page, page.locator("button:has-text('नाशिक ५० क्रेट')").first, 0.9)
+        # 1. Switch UI to Marathi (vernacular intake + floating Kisan Helper)
+        move_and_click(page, page.get_by_role("button", name="मराठी", exact=True), 1.4)
+        # 2. Crate photo ripeness grade — tap Half-Ripe reference tile
         smooth_scroll(page, 260)
-        time.sleep(0.7)
-        # Click Half-Ripe sample crate swatch
-        move_and_click(page, page.locator("button:has-text('Half-Ripe')").first, 1.0)
-        # Highlight 2G SMS box & Copy button
-        move_and_click(page, page.locator("button:has-text('SMS')").first, 1.0)
-        smooth_scroll(page, 0)
         time.sleep(0.5)
-        move_and_click(page, page.get_by_role("button", name="EN", exact=True), 0.5)
+        move_and_click(page, page.locator("button:has-text('Half-Ripe')").first, 1.2)
+        # 3. Switch back to English so Rupee Breakdown, Profit Boosters & WhatsApp/SMS shine
+        smooth_scroll(page, 0)
+        move_and_click(page, page.get_by_role("button", name="EN", exact=True), 0.7)
+        smooth_scroll(page, 420)
+        time.sleep(0.6)
+        # 4. Highlight transparent "Where every rupee goes" breakdown
+        move_cursor_to(
+            page,
+            page.locator("section[aria-label='Where every rupee goes']").first,
+            1.4,
+        )
+        # 5. Click 1-tap +Rs Profit Booster toggle right on Home (Pre-Cooling 12C)
+        move_and_click(page, page.locator("button:has-text('Pre-Cooled Transit')").first, 1.8)
+        # 6. Highlight real 1-tap WhatsApp & SMS share links
+        smooth_scroll(page, 680)
+        time.sleep(0.4)
+        move_cursor_to(
+            page,
+            page.locator("a[href^='https://wa.me/']").first,
+            1.2,
+        )
+        # Reset Pre-Cooling OFF so Shot 3 toggles it ON live on the Q10 curve
+        smooth_scroll(page, 420)
+        move_and_click(page, page.locator("button:has-text('Pre-Cooled Transit')").first, 0.5)
+        smooth_scroll(page, 0)
         wait_until(t_end)
         t_cursor = t_end + PAUSE_BETWEEN_SHOTS_SEC
         wait_until(t_cursor)
@@ -577,7 +703,17 @@ def mux_final_mp4(raw_video: Path, master_audio: Path, audio_dur: float) -> None
 
 
 def main() -> None:
-    shots_meta = asyncio.run(generate_narration_clips())
+    parser = argparse.ArgumentParser(description="Generate MandiPulse 1080p demo video")
+    parser.add_argument(
+        "--force-tts",
+        action="store_true",
+        help="Regenerate all narration voiceover clips even if cached MP3s exist. "
+        "Use this when switching TTS provider (e.g. edge-tts -> ElevenLabs) so stale "
+        "clips are replaced cleanly.",
+    )
+    args = parser.parse_args()
+
+    shots_meta = generate_narration_clips(force_tts=args.force_tts)
     master_audio, audio_dur = build_master_audio(shots_meta)
 
     port = find_free_port()

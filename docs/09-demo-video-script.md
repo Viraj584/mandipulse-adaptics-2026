@@ -16,14 +16,14 @@
 - **Say:**
   > *"India loses ₹1.52 lakh crore every year to post-harvest wastage. Right now, a Nashik farmer checking AGMARKNET sees Vashi pays ₹33/kg — so he hires a ₹4,200 open tempo in 36°C summer heat, not realizing physics will destroy 34% of his tomatoes before arrival. Meet **MandiPulse** — the adaptive agri-supply chain assistant that shows farmers real **net rupees in pocket after heat spoilage and freight**, in under 60 seconds."*
 
-### Shot 2 — Zero-Literacy Multilingual Intake: Voice, Photo & 2G SMS (0:18 – 0:42)
+### Shot 2 — Zero-Literacy Multilingual Intake: Voice, Crate Photo & WhatsApp/SMS Share (0:18 – 0:42)
 - **On Screen:**
   1. Click **मराठी** in the top bar (entire UI + floating ElevenLabs Kisan Helper switch to Marathi!).
-  2. Tap the **Marathi voice preset** (`नाशिक ५० क्रेट अर्धपक्व टोमॅटो`) — watch inputs update.
-  3. Click a **Crate Photo sample** (`Half-Ripe` or upload a tomato photo) — show instant HSV ripeness grading with zero farm IoT hardware.
-  4. Point briefly to the **160-character 2G SMS Fallback** card & **Listen Audio** button, then switch back to **EN** (or stay bilingual).
+  2. Tap a **Crate Photo sample** (`Half-Ripe`) — show instant HSV ripeness grading with zero farm IoT hardware.
+  3. Tap the **1-tap +Rs Profit Booster** toggle, then point at the transparent **Where Every Rupee Goes** breakdown and the **1-tap WhatsApp & SMS deep-link share** buttons.
+  4. Switch back to **EN** (or stay bilingual).
 - **Say:**
-  > *"MandiPulse works with zero farm hardware on Day 1. A farmer can switch to Marathi or Hindi in one tap, speak their harvest in crates or quintals, or snap a crate photo for instant browser-based ripeness grading. Even on weak 2G networks, they get a one-tap audio readback and an under-160-character SMS dispatch slip."*
+  > *"MandiPulse works with zero farm hardware on Day 1. A farmer can switch to Marathi or Hindi in one tap, speak their harvest in crates or quintals, or snap a crate photo for instant browser-based ripeness grading. A transparent Where Every Rupee Goes breakdown shows exactly where each rupee goes, one-tap Profit Booster toggles improve the lot, and the recommendation can be shared by WhatsApp or SMS deep-link — even on weak 2G networks."*
 
 ### Shot 3 — Live Q10 Spoilage Physics & Weather-Shock Simulator (0:42 – 1:05)
 - **On Screen:**

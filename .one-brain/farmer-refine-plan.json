@@ -1,0 +1,59 @@
+{
+  "goal": "Refine MandiPulse into a genuinely practical, zero-gimmick farmer application: remove redundant browser voice presets, robotic Listen Audio, and clunky 2G SMS copy box from FarmerHomeTab; replace them with real farmer-first utility (Where Every Rupee Goes breakdown, 1-tap +Rs Profit Booster toggles, clean crate photo ripeness checker, and real 1-tap WhatsApp & SMS deep-link sharing) while upgrading the 1080p demo video pipeline to support ElevenLabs TTS voiceover.",
+  "tasks": [
+    {
+      "id": "refine-i18n-and-share",
+      "agent": "codex",
+      "tier": 0,
+      "kind": "implement",
+      "mode": "write",
+      "file_scope": [
+        "app/src/lib/i18n.ts",
+        "app/src/lib/farmerShare.ts"
+      ],
+      "prompt": "Read app/src/lib/i18n.ts, app/src/types/mandipulse.ts, and app/src/data/corridorData.ts. (1) Create app/src/lib/farmerShare.ts exporting: buildFarmerPlanMessage(rec: DecisionRecommendation, input: HarvestLotInput, lang: Lang): string (plain, farmer-friendly English/Hindi/Marathi summary with crop, crates/kg, top action, best mandi/cold-store, estimated net Rs, heat loss %, and freight saved), buildWhatsAppShareUrl(message: string): string (returns https://wa.me/?text=...), and buildSmsDeepLink(message: string): string (returns sms:?body=... using a concise <=160 char ASCII/local summary). (2) Add matching EN/HI/MR keys in app/src/lib/i18n.ts for: rupeeBreakdownTitle, grossSaleLabel, heatLossDeduction, freightDeduction, mandiFeeDeduction, netCashLabel, profitBoostersTitle, boostPreCool, boostPoolTruck, boostRainHold, shareWhatsApp, sendSmsDirect, voiceHelperHint, photoCheckTitle, photoCheckSub, and visualGradeHint. Keep all existing keys intact so nothing breaks."
+    },
+    {
+      "id": "upgrade-video-elevenlabs",
+      "agent": "opencode",
+      "tier": 2,
+      "kind": "implement",
+      "mode": "write",
+      "file_scope": [
+        "video/generate_demo_video.py",
+        "docs/09-demo-video-script.md"
+      ],
+      "prompt": "Read video/generate_demo_video.py and docs/09-demo-video-script.md. Upgrade video/generate_demo_video.py so generate_narration_clips() automatically checks ELEVENLABS_API_KEY (from env or .env) and, when present, generates studio voiceover MP3s via ElevenLabs REST API (https://api.elevenlabs.io/v1/text-to-speech/{voice_id} using model_id='eleven_multilingual_v2', auto-resolving Indian male voice 'Aman' via /v1/voices or ELEVENLABS_VOICE_ID env var, falling back cleanly to edge-tts en-IN-PrabhatNeural if ELEVENLABS_API_KEY is absent). Also add a --force-tts CLI flag so voiceover clips can be regenerated cleanly when switching to ElevenLabs, and update Shot 2 clicks in record_walkthrough() so they showcase the refined Farmer Home (switching Marathi/English, clicking the crate photo grade & 1-tap Profit Booster toggles, and showing the transparent Rupee Breakdown & WhatsApp/SMS share buttons — removing clicks on the deleted voice presets and deleted Copy 2G SMS button). Update docs/09-demo-video-script.md to match."
+    },
+    {
+      "id": "refine-farmer-home-ui",
+      "agent": "agy",
+      "tier": 0,
+      "kind": "ui",
+      "ui_forge": true,
+      "mode": "write",
+      "depends_on": [
+        "refine-i18n-and-share"
+      ],
+      "file_scope": [
+        "app/src/components/FarmerHomeTab.tsx"
+      ],
+      "prompt": "Read DESIGN.md, design-contract.md, app/src/components/FarmerHomeTab.tsx, app/src/lib/i18n.ts, and app/src/lib/farmerShare.ts. Overhaul app/src/components/FarmerHomeTab.tsx strictly honoring SW-146 Field Daylight + Night Mandi dark mode, >=48px touch targets, crisp 1px borders, tabular numerals, and zero gimmicks: (1) REMOVE the redundant browser Web Speech 'Speak or tap a farmer voice example' box and all 4 hardcoded demo preset buttons (the live ElevenLabs Kisan Helper handles real voice naturally). (2) REMOVE the robotic 'Listen Audio' button from the verdict card. (3) REMOVE the clunky '2G SMS Fallback (under 160 chars) · Copy 2G SMS' card. (4) KEEP & REFINE the clean Step 1 harvest inputs (Crop with crate price, Village Hub, Weight slider + kg presets + crates count, Ripeness/Grade, Field Temp + Wait Hours) plus a focused, genuinely useful Crate Photo Ripeness Checker card (camera/file upload + clean visual ripeness color reference tiles). (5) ADD inside the right column: (a) Big Traffic-Light Verdict + Net Cash in Pocket + 3 key metrics (Heat Loss %, Safe Shelf Hours, Expected Rate Band), (b) a transparent 'Where Every Rupee Goes' Breakdown (Gross Mandi Value -> minus Heat Spoilage -> minus Freight with pooled savings pill -> minus APMC Fee -> minus Volatility buffer = Net Cash in Pocket), (c) interactive 1-Tap Profit Booster toggles right on Home (Pre-Cooling 12C, Shared FPO Truck, Rain Shock 48h Hold) so farmers see instant live rupee gains without hunting across tabs, and (d) real practical action buttons: Confirm Dispatch (Gate OTP), real 'Share on WhatsApp' link (wa.me), and real 'Send SMS' link (sms:?body=...) plus a subtle pointer to the floating Kisan Helper for live Marathi/Hindi/English voice guidance."
+    },
+    {
+      "id": "verify-refined-build",
+      "agent": "kilo",
+      "tier": 2,
+      "kind": "tests",
+      "mode": "write",
+      "depends_on": [
+        "refine-farmer-home-ui",
+        "upgrade-video-elevenlabs"
+      ],
+      "file_scope": [
+        "app/src/lib/farmerShare.test.ts"
+      ],
+      "prompt": "Create app/src/lib/farmerShare.test.ts (Vitest) testing buildFarmerPlanMessage across en/hi/mr, buildWhatsAppShareUrl (starts with https://wa.me/?text= and URL-encodes message), and buildSmsDeepLink (starts with sms:?body= and stays concise). Run npm --prefix app run typecheck, npm --prefix app run test, and npm --prefix app run build to confirm 0 errors."
+    }
+  ]
+}

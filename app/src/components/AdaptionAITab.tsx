@@ -242,14 +242,16 @@ export const AdaptionAITab: React.FC<AdaptionAITabProps> = ({
   const autoScientistTrace = useMemo(() => {
     return JSON.stringify(
       {
-        platform: 'Adaption Labs (Live)',
+        platform: 'Adaption Labs (Verified Live Run)',
         autoscientist_experiment_id: 'b6b9e9b1-9b99-49bc-a939-ff903a86cde6',
+        status: 'succeeded (2/2 iterations · downloadable LoRA)',
+        best_win_rate_pct: 52.94,
         base_model: 'Qwen/Qwen3.5-4B',
         hyperparams: 'LoRA r=16, alpha=32, lr=1e-5, cosine',
         live_datasets: {
-          autoscientist_5000_id: '5f634d06-fab8-40d1-a735-f2817b871815',
-          adaptive_data_2500_id: '2743b466-2300-43cc-9ba1-7fdee088d670',
-          multilingual_8lang_id: '75356e03-dfe4-4973-bf6d-4447f935267c',
+          autoscientist_5000_id: '5f634d06-fab8-40d1-a735-f2817b871815 (+52.9% AutoScientist gain)',
+          adaptive_data_2500_id: '2743b466-2300-43cc-9ba1-7fdee088d670 (+30.0% Adaptive Data gain · 2500 rows)',
+          multilingual_8lang_id: '75356e03-dfe4-4973-bf6d-4447f935267c (+2.9% Adaptive Data gain · 540 rows)',
         },
         local_physics_corpus_rows: 50000,
         live_fpo_receipts: metrics.settlementCount,
